@@ -83,15 +83,15 @@ const report = (split: Song["split"]) => {
   return t;
 };
 
-// Floors sit a little under today's scores (dev 0.457, held-out 0.312), so a
-// change that makes detection worse fails here. Tune on dev with
+// Floors sit a little under today's scores (dev 0.648, held-out 0.574; the
+// engine before tuning on these songs scored 0.457 / 0.312). Tune on dev with
 // BENCH_VERBOSE=1; look at held-out only as a total, and only once you're done.
 describe.skipIf(!import.meta.env.REAL_BENCH)("real songs", () => {
   test("dev", () => {
-    expect(report("dev").f1).toBeGreaterThanOrEqual(0.43);
+    expect(report("dev").f1).toBeGreaterThanOrEqual(0.62);
   });
 
   test("held out", () => {
-    expect(report("heldout").f1).toBeGreaterThanOrEqual(0.29);
+    expect(report("heldout").f1).toBeGreaterThanOrEqual(0.55);
   });
 });

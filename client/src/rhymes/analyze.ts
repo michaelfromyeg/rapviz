@@ -16,17 +16,17 @@ export type RhymedLine = RhymedWord[];
 const LINE_WINDOW = 4;
 
 /**
- * Short function words. They're unstressed, so they never start a rhyme,
- * but they can finish one ("get it" / "forget it"), and they rhyme on their
- * own at the end of a line, where rappers stress them ("see me" / "free").
- * Particles like "up" and "out" aren't here: "pull up" stresses them.
+ * Short function words. Mid-line they only echo a rhyme on their own line
+ * ("hit it on the first try": "it" joins "hit"), as breakdown videos color
+ * them; at the end of a line rappers stress them like any word ("see me" /
+ * "free"). Particles like "up" and "out" aren't here: "pull up" stresses them.
  */
 const FUNCTION_WORDS = new Set(
   (
     "a an the and or but if of to in on at by for from with as is am are was " +
     "were be been it its i me my we us our you your he him his she her they " +
     "them their this that these those so no not do does did than then " +
-    "just like oh uh um yeah ya em 'em " +
+    "just like oh uh um yeah ya em 'em til till cause cuz " +
     "i'm i'd i'll i've you're you'll we're we'll they're it's that's he's " +
     "she's what's " +
     // Auxiliaries rappers swallow: "I'm gonna", "we gon'".
@@ -50,8 +50,16 @@ const TRAILING_WORDS = new Set(
  */
 const FULL_UNSTRESSED_VOWELS = new Set(["IY", "OW", "AY", "EY", "AW", "OY"]);
 
-/** Vowels most American rappers pronounce the same ("caught" / "cot"). */
-const MERGED_VOWELS: Record<string, string> = { AO: "AA" };
+/**
+ * Function words almost always said in their weak form ("I" as "ah", "the"
+ * as "thuh"), so they don't rhyme mid-line at all.
+ */
+const WEAK_FORMS = new Set(
+  (
+    "a an the i of was were to than til till cause cuz " +
+    "gon gonna wanna gotta finna tryna imma ima"
+  ).split(" "),
+);
 
 interface Word {
   text: string;
@@ -61,6 +69,8 @@ interface Word {
   /** Canonical vowel per syllable; stressed ones never reduce. */
   vowels: string[];
   stresses: boolean[];
+  /** A function word mid-line: it only rhymes with content words on its line. */
+  minor: boolean;
 }
 
 const normalize = (text: string): string =>
@@ -81,7 +91,8 @@ const parseLine = (raw: string, pronounce: Pronouncer): Word[] => {
       index === texts.length - 1 ||
       (index === texts.length - 2 &&
         TRAILING_WORDS.has(normalize(texts[texts.length - 1])));
-    const canStress = !FUNCTION_WORDS.has(normalized) || isLineEnd;
+    const minor = FUNCTION_WORDS.has(normalized) && !isLineEnd;
+    const canStress = !WEAK_FORMS.has(normalized) || isLineEnd;
     const vowels: string[] = [];
     const reduced: string[] = [];
     const stresses: boolean[] = [];
@@ -91,15 +102,21 @@ const parseLine = (raw: string, pronounce: Pronouncer): Word[] => {
       if (stress === undefined) continue;
       const base = phone.slice(0, -1);
       const stressed = stress !== "0" && canStress;
-      const vowel = MERGED_VOWELS[base] ?? base;
-      const weak = FULL_UNSTRESSED_VOWELS.has(vowel) ? vowel : "@";
-      vowels.push(stressed ? vowel : weak);
+      const weak = FULL_UNSTRESSED_VOWELS.has(base) ? base : "@";
+      vowels.push(stressed ? base : weak);
       reduced.push(weak);
       stresses.push(stressed);
     }
 
-    return { text, normalized, reduced, vowels, stresses };
+    return { text, normalized, reduced, vowels, stresses, minor };
   });
+};
+
+/** A schwa after the rhyme doesn't change it: "flow" / "flows of", "bet" / "better". */
+const dropTrailingSchwas = (vowels: string[]) => {
+  let end = vowels.length;
+  while (end > 1 && vowels[end - 1] === "@") end--;
+  return vowels.slice(0, end);
 };
 
 interface Candidate {
@@ -124,13 +141,14 @@ const candidatesFor = (line: Word[], index: number): Candidate[] => {
   const candidates: Candidate[] = [];
   word.stresses.forEach((stressed, start) => {
     if (!stressed) return;
-    const vowels = word.vowels.slice(start);
+    const vowels = dropTrailingSchwas(word.vowels.slice(start));
     candidates.push({ key: vowels.join("."), words: [index] });
     if (trailing) {
-      candidates.push({
-        key: [...vowels, ...trailing].join("."),
-        words: [index, index + 1],
-      });
+      const key = dropTrailingSchwas([...vowels, ...trailing]).join(".");
+      // "make it" says nothing "make" doesn't; only "resent me" adds a sound.
+      if (key !== vowels.join(".")) {
+        candidates.push({ key, words: [index, index + 1] });
+      }
     }
   });
   return candidates;
@@ -175,6 +193,10 @@ export const analyzeRhymes = (
           for (const a of candidates[la][wa]) {
             for (const b of candidates[lb][wb]) {
               if (a.key !== b.key) continue;
+              const minorA = lines[la][a.words[0]].minor;
+              const minorB = lines[lb][b.words[0]].minor;
+              if (minorA && minorB) continue;
+              if ((minorA || minorB) && la !== lb) continue;
               if (la === lb && a.words.some((w) => b.words.includes(w))) {
                 continue;
               }
