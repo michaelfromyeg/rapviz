@@ -51,22 +51,27 @@ const report = (name: string, scores: Score[]) => {
   return overall;
 };
 
-// Floors sit a little under today's scores (dev 0.996, held-out 0.959 and
-// 0.970; the old engine scored 0.405 / 0.429 / 0.467), so a change that makes
-// detection worse fails here. Run with BENCH_VERBOSE=1 to see every verse.
+// These verses and labels are mine, written before there was real data: they
+// say "bet" and "better" don't rhyme, that "talk" rhymes with "block", and
+// that function words never do. Real songs (real/, `npm run bench:real`)
+// disagreed, and the engine follows them now, so these scores dropped (dev
+// 0.996 -> 0.748, held-out 0.959 -> 0.639 and 0.970 -> 0.656). Tune on the
+// real songs; the floors here, a little under today's scores, only catch a
+// change that breaks detection outright, and they run in CI where the real
+// songs can't. Run with BENCH_VERBOSE=1 to see every verse.
 test("rhyme detection on the dev verses", () => {
   const overall = report("DEV", run(VERSES, !!import.meta.env.BENCH_VERBOSE));
-  expect(overall.f1).toBeGreaterThanOrEqual(0.95);
+  expect(overall.f1).toBeGreaterThanOrEqual(0.72);
 });
 
 // Only the overall score: looking at held-out verses one by one while tuning
 // would turn them into dev verses.
 test("rhyme detection on the held-out verses", () => {
   const overall = report("HELD-OUT", run(HELD_OUT, false));
-  expect(overall.f1).toBeGreaterThanOrEqual(0.9);
+  expect(overall.f1).toBeGreaterThanOrEqual(0.6);
 });
 
 test("rhyme detection on the second held-out verses", () => {
   const overall = report("HELD-OUT-2", run(HELD_OUT_2, false));
-  expect(overall.f1).toBeGreaterThanOrEqual(0.9);
+  expect(overall.f1).toBeGreaterThanOrEqual(0.62);
 });

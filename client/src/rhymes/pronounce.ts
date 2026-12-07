@@ -81,14 +81,21 @@ export const createPronouncer = (
     return partition(word, MAX_PIECES);
   };
 
-  return (raw) => {
+  const pronounce: Pronouncer = (raw) => {
     const word = raw
       .toLowerCase()
       .replace(/[‘’]/g, "'")
       .replace(/^[^a-z']+|[^a-z']+$/g, "")
       .replace(/^'+/, "")
       .replace(/in'$/, "in");
+    if (!word) return null;
 
-    return word ? known(word.replace(/'+$/, "")) : null;
+    // "a-spinning", "double-breasted": each part is a word of its own.
+    if (word.includes("-")) {
+      const parts = word.split(/-+/).map(pronounce);
+      if (parts.every(Boolean)) return parts.flatMap((part) => part ?? []);
+    }
+    return known(word.replace(/-/g, "").replace(/'+$/, ""));
   };
+  return pronounce;
 };

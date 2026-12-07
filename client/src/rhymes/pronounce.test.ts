@@ -60,3 +60,25 @@ test("returns null for words the dictionary doesn't know", () => {
 test("returns null for bare punctuation", () => {
   expect(pronounce("--")).toBeNull();
 });
+
+test("a hyphenated word is pronounced part by part", () => {
+  const pronounce = createPronouncer({
+    double: "D AH1 B AH0 L",
+    breasted: "B R EH1 S T IH0 D",
+  });
+
+  expect(pronounce("double-breasted")).toEqual([
+    "D",
+    "AH1",
+    "B",
+    "AH0",
+    "L",
+    "B",
+    "R",
+    "EH1",
+    "S",
+    "T",
+    "IH0",
+    "D",
+  ]);
+});

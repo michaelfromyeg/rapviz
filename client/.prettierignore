@@ -2,3 +2,5 @@ dist
 node_modules
 package-lock.json
 public/*.lrc
+src/rhymes/benchmark/real/songs.json
+.cache

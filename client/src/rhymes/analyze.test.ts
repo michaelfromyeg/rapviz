@@ -28,10 +28,10 @@ test("words with different vowels don't rhyme", () => {
   expect(rhymeOf(lyrics, 0, 0)).toBeNull();
 });
 
-test("caught and cot rhyme, as most American rappers say them", () => {
-  const lyrics = "we talk\non the block";
+test("the vowels of caught and cot stay apart, as breakdown videos hear them", () => {
+  const lyrics = "we talk\nsee the block";
 
-  expect(rhymeOf(lyrics, 1, 2)).toBe("AA");
+  expect(rhymeOf(lyrics, 1, 2)).toBeNull();
 });
 
 test("two-syllable words rhyme on every syllable from the stress", () => {
@@ -40,11 +40,16 @@ test("two-syllable words rhyme on every syllable from the stress", () => {
   expect(rhymeOf(lyrics, 1, 1)).toBe("AH.IY");
 });
 
-test("unstressed endings reduce to the same sound", () => {
-  // "better" ends in -er, "lettuce" in -uce; both sound like "uh".
-  const lyrics = "better\nlettuce";
+test("an unstressed ending after the rhyme doesn't change it", () => {
+  const lyrics = "place your bet\nyou better";
 
-  expect(rhymeOf(lyrics, 1, 0)).toBe("EH.@");
+  expect(rhymeOf(lyrics, 1, 1)).toBe("EH");
+});
+
+test("a pronoun that adds no new vowel doesn't join the rhyme", () => {
+  const lyrics = "make it\ntake";
+
+  expect(rhymeOf(lyrics, 0, 1)).toBeNull();
 });
 
 test("a pronoun tucked after a word rhymes along with it", () => {
@@ -97,8 +102,26 @@ test("repeating the same word is not a rhyme", () => {
   expect(rhymeOf(lyrics, 0, 0)).toBeNull();
 });
 
-test("function words never rhyme on their own", () => {
-  const lyrics = "me and you\nthe sky is blue";
+test("function words never rhyme with each other mid-line", () => {
+  const lyrics = "if it was over";
+
+  expect(rhymeOf(lyrics, 0, 0)).toBeNull();
+});
+
+test("a function word echoes a rhyme on its own line", () => {
+  const lyrics = "I hit this ball";
+
+  expect(rhymeOf(lyrics, 0, 2)).toBe("IH");
+});
+
+test("a function word doesn't rhyme with a word on another line", () => {
+  const lyrics = "we hit the wall\nand this was all";
+
+  expect(rhymeOf(lyrics, 1, 1)).toBeNull();
+});
+
+test("words said in their weak form don't rhyme mid-line", () => {
+  const lyrics = "I ride and I glide";
 
   expect(rhymeOf(lyrics, 0, 0)).toBeNull();
 });
