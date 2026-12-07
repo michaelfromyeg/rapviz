@@ -28,6 +28,15 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+
+      # The real-song benchmark reads lyrics from LRCLIB. Cache them so a
+      # flaky LRCLIB only matters when songs.json changes.
+      - uses: actions/cache@v4
+        with:
+          path: client/.cache/lrclib
+          key: lrclib-${{ hashFiles('client/src/rhymes/benchmark/real/songs.json') }}
+          restore-keys: lrclib-
+      - run: npm run bench:real
       - run: npm run build
 
       - name: Deploy

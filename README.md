@@ -6,7 +6,7 @@ _Visualize your bars right in the browser!_
   - [About](#about)
   - [Usage](#usage)
     - [Client](#client)
-    - [Rhyme benchmarks](#rhyme-benchmarks)
+    - [Rhyme benchmark](#rhyme-benchmark)
   - [See more](#see-more)
 
 ## About
@@ -31,12 +31,9 @@ npm test
 npm run build
 ```
 
-### Rhyme benchmarks
+### Rhyme benchmark
 
-Rhyme detection is scored against labeled verses, by how many pairs of words it groups the same way the labels do.
-
-- `src/rhymes/benchmark/` holds verses I wrote and labeled. They run in CI with `npm test`.
-- `src/rhymes/benchmark/real/` holds real songs, labeled from the colors in [Highlighted](https://www.youtube.com/@Highlighted)'s "Rhymes Highlighted" videos. Only word positions and colors are stored; the lyrics come from LRCLIB when you run `npm run bench:real`. This is the benchmark to tune against. See `scripts/highlighted/README.md` to add songs.
+Rhyme detection is scored against real songs, labeled from the colors in [Highlighted](https://www.youtube.com/@Highlighted)'s "Rhymes Highlighted" videos, by how many pairs of words it groups the same way the videos do. Only word positions and colors are stored (`src/rhymes/benchmark/real/`); the lyrics come from LRCLIB when you run `npm run bench:real`, which CI runs too. See `scripts/highlighted/README.md` to add songs.
 
 ## See more
 
