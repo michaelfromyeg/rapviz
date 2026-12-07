@@ -46,3 +46,20 @@ test("words without a rhyme are not highlighted", () => {
 
   expect(screen.getByText("lonely").style.backgroundColor).toBe("");
 });
+
+test("the space between words of one rhyming phrase is highlighted too", () => {
+  const { container } = render(
+    <RhymedLyrics
+      lines={[
+        [
+          { text: "pack", rhyme: "multi:AE.AH.EH" },
+          { text: "the", rhyme: "multi:AE.AH.EH" },
+        ],
+      ]}
+    />,
+  );
+
+  expect(container.querySelector(".word-gap")?.getAttribute("style")).toBe(
+    screen.getByText("pack").getAttribute("style"),
+  );
+});

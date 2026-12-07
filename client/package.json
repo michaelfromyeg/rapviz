@@ -15,6 +15,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@fontsource-variable/sen": "^5.3.1",
     "cmu-pronouncing-dictionary": "^3.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

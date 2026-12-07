@@ -1,13 +1,17 @@
 import logo from "../assets/logo.svg";
-import header from "../assets/text-logo.png";
+import wordmark from "../assets/text-logo.png";
 
-const Header = () => {
-  return (
-    <div className="header">
-      <img src={logo} width="25%" className="App-logo" alt="logo" />
-      <img src={header} width="25%" className="Header-text" alt="header" />
-    </div>
-  );
-};
+interface HeaderProps {
+  onHome: () => void;
+}
+
+const Header = ({ onHome }: HeaderProps) => (
+  <header className="header">
+    <button className="header__home" onClick={onHome} aria-label="rapviz home">
+      <img src={logo} className="header__logo" alt="" />
+      <img src={wordmark} className="header__wordmark" alt="rapviz" />
+    </button>
+  </header>
+);
 
 export default Header;

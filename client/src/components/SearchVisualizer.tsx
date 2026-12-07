@@ -2,8 +2,9 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 
 import { searchSongs, stripTimestamps, type Song } from "../lyrics/lrclib";
 import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
-import { copyRichText } from "../util/copyRichText";
+import CopyButton from "./CopyButton";
 import RhymedLyrics from "./RhymedLyrics";
+import Toolbar from "./Toolbar";
 
 interface SearchVisualizerProps {
   onBack: () => void;
@@ -59,59 +60,62 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
 
   if (selection) {
     return (
-      <div className="visualizer">
-        <h3>{selection.title}</h3>
-        <div className="actions">
-          <button className="btn" onClick={() => setSelection(null)}>
-            BACK
-          </button>
-          <button
-            className="btn"
-            onClick={() => outputRef.current && copyRichText(outputRef.current)}
-            disabled={!selection.lyrics}
-          >
-            COPY
-          </button>
+      <main className="screen">
+        <Toolbar title={selection.title} onBack={() => setSelection(null)}>
+          <CopyButton target={outputRef} disabled={!selection.lyrics} />
+        </Toolbar>
+        <div className="panel">
+          {!selection.lyrics ? (
+            <p className="notice">No lyrics for this one.</p>
+          ) : analyze ? (
+            <RhymedLyrics ref={outputRef} lines={lines} />
+          ) : (
+            <p className="notice">Loading the rhyming dictionary...</p>
+          )}
         </div>
-        {!selection.lyrics ? (
-          <p className="message">No lyrics for this one.</p>
-        ) : analyze ? (
-          <RhymedLyrics ref={outputRef} lines={lines} />
-        ) : (
-          <p className="loading">Loading the rhyming dictionary...</p>
-        )}
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="visualizer">
-      <h3>Find a song</h3>
+    <main className="screen">
+      <Toolbar title="Search" onBack={onBack} />
       <form className="search" onSubmit={handleSearch}>
         <input
+          className="input"
           aria-label="Song search"
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Artist and song title"
+          autoFocus
         />
         <button
-          className="btn"
+          className="btn btn--primary"
           type="submit"
           disabled={search.status === "loading"}
         >
-          SEARCH
+          {search.status === "loading" ? "Searching..." : "Search"}
         </button>
       </form>
+      <label className="upload">
+        <span>
+          Or open a lyrics file <span className="muted">(.txt or .lrc)</span>
+        </span>
+        <input
+          type="file"
+          accept=".txt,.lrc,text/plain"
+          onChange={(event) => handleFile(event.target.files?.[0])}
+        />
+      </label>
 
-      {search.status === "loading" && <p className="loading">Searching...</p>}
       {search.status === "error" && (
-        <p className="message" role="alert">
+        <p className="notice notice--error" role="alert">
           {search.message}
         </p>
       )}
       {search.status === "done" && search.songs.length === 0 && (
-        <p className="message">No songs found. Try another search.</p>
+        <p className="notice">No songs found. Try another search.</p>
       )}
       {search.status === "done" && search.songs.length > 0 && (
         <ul className="results">
@@ -127,7 +131,7 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
                 }
               >
                 <span className="result__track">{song.track}</span>
-                <span className="result__artist">
+                <span className="result__meta">
                   {song.artist}
                   {song.album && ` - ${song.album}`}
                 </span>
@@ -136,22 +140,7 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
           ))}
         </ul>
       )}
-
-      <label className="upload">
-        or open a lyrics file (.txt or .lrc)
-        <input
-          type="file"
-          accept=".txt,.lrc,text/plain"
-          onChange={(event) => handleFile(event.target.files?.[0])}
-        />
-      </label>
-
-      <div className="actions">
-        <button className="btn" onClick={onBack}>
-          BACK
-        </button>
-      </div>
-    </div>
+    </main>
   );
 };
 

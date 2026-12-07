@@ -1,8 +1,16 @@
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 
 import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
-import { copyRichText } from "../util/copyRichText";
+import CopyButton from "./CopyButton";
 import RhymedLyrics from "./RhymedLyrics";
+import Toolbar from "./Toolbar";
+
+// Original bars, written for this demo.
+const EXAMPLE = `Money in the bank but my honey want a funny man
+Rollin' through the city with a plan up in my hand
+Spit a hot verse, put a curse on the worst
+Every rhyme that I write is a crime from the first
+Pack the bread, smash the head, now we chasin' it instead`;
 
 interface PoetryVisualizerProps {
   onBack: () => void;
@@ -20,33 +28,42 @@ const PoetryVisualizer = ({ onBack }: PoetryVisualizerProps) => {
   );
 
   return (
-    <div className="freestyle">
-      <h3>Write some lyrics!</h3>
-      <div className="actions">
-        <button className="btn" onClick={onBack}>
-          BACK
-        </button>
-        <button
-          className="btn"
-          onClick={() => outputRef.current && copyRichText(outputRef.current)}
-          disabled={!lyrics}
-        >
-          COPY
-        </button>
+    <main className="screen">
+      <Toolbar title="Freestyle" onBack={onBack}>
+        <CopyButton target={outputRef} disabled={!lyrics} />
+      </Toolbar>
+      <div className="freestyle">
+        <div className="panel">
+          <textarea
+            className="editor"
+            aria-label="Lyrics"
+            value={lyrics}
+            onChange={(event) => setLyrics(event.target.value)}
+            placeholder="Write your bars here, one line per bar..."
+            spellCheck={false}
+          />
+          {!lyrics && (
+            <button
+              className="btn btn--ghost btn--small"
+              onClick={() => setLyrics(EXAMPLE)}
+            >
+              Try an example
+            </button>
+          )}
+        </div>
+        <div className="panel">
+          {!analyze ? (
+            <p className="notice">Loading the rhyming dictionary...</p>
+          ) : lyrics ? (
+            <RhymedLyrics ref={outputRef} lines={lines} />
+          ) : (
+            <p className="notice">
+              Rhymes show up here as you type. Matching colors share a sound.
+            </p>
+          )}
+        </div>
       </div>
-      <textarea
-        aria-label="Lyrics"
-        value={lyrics}
-        onChange={(event) => setLyrics(event.target.value)}
-        placeholder="Enter your lyrics here!"
-        rows={8}
-      />
-      {analyze ? (
-        <RhymedLyrics ref={outputRef} lines={lines} />
-      ) : (
-        <p className="loading">Loading the rhyming dictionary...</p>
-      )}
-    </div>
+    </main>
   );
 };
 
