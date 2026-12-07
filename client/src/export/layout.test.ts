@@ -64,6 +64,33 @@ test("a rhyme that wraps across rows doesn't join over the break", () => {
   expect(layout.words[0].joinsNext).toBe(false);
 });
 
+test("a word's highlights are placed one after another inside it", () => {
+  const layout = layoutLyrics(
+    [
+      [
+        {
+          text: "nasty",
+          rhyme: "AE",
+          syllables: [
+            { text: "nas", rhyme: "AE" },
+            { text: "ty", rhyme: "IY" },
+          ],
+        },
+      ],
+    ],
+    measure,
+    500,
+    60,
+  );
+
+  expect(
+    layout.words[0].chips.map(({ text, x, width }) => [text, x, width]),
+  ).toEqual([
+    ["nas", 0, 30],
+    ["ty", 30, 20],
+  ]);
+});
+
 test("a wider word gap spaces words further apart", () => {
   const layout = layoutLyrics(
     [[word("nice"), word("hat")]],

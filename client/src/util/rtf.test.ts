@@ -19,3 +19,15 @@ test("escapes characters RTF treats as control characters", () => {
 
   expect(convertHtmlToRtf(html)).toContain("\\{back\\\\slash\\}\\par");
 });
+
+test("each syllable keeps its own highlight inside the word", () => {
+  const html =
+    '<p class="output-line"><span class="word">' +
+    '<span class="syllable" style="background-color: rgb(255, 224, 102)">nas</span>' +
+    '<span class="syllable" style="background-color: rgb(102, 204, 255)">ty</span>' +
+    "</span></p>";
+
+  expect(convertHtmlToRtf(html)).toContain(
+    "{\\highlight1 nas}{\\highlight2 ty}\\par",
+  );
+});

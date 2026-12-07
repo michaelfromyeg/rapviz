@@ -105,3 +105,32 @@ test("while streaming, a line's letter waits until the whole line is in", () => 
     container.querySelectorAll(".output-line")[1].hasAttribute("data-scheme"),
   ).toBe(false);
 });
+
+test("each syllable of a word is highlighted in its own rhyme's color", () => {
+  render(
+    <RhymedLyrics
+      lines={[
+        [
+          word("that", "AE"),
+          {
+            text: "nasty",
+            rhyme: "AE",
+            syllables: [
+              { text: "nas", rhyme: "AE" },
+              { text: "ty", rhyme: "IY" },
+            ],
+          },
+          word("party", "IY"),
+        ],
+      ]}
+    />,
+  );
+
+  expect([
+    screen.getByText("nas").style.backgroundColor,
+    screen.getByText("ty").style.backgroundColor,
+  ]).toEqual([
+    screen.getByText("that").style.backgroundColor,
+    screen.getByText("party").style.backgroundColor,
+  ]);
+});

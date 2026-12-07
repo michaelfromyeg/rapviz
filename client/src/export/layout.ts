@@ -1,14 +1,22 @@
 import type { RhymedLine } from "../rhymes/analyze";
+import { joinsNextWord, wordChips, type Chip } from "../rhymes/chips";
+
+export interface PlacedChip extends Chip {
+  /** Offset from the word's left edge. */
+  x: number;
+  width: number;
+}
 
 export interface PlacedWord {
   text: string;
   /** Which lyric line the word is from. */
   line: number;
-  rhyme: string | null;
+  /** The word's highlights, left to right. */
+  chips: PlacedChip[];
   x: number;
   y: number;
   width: number;
-  /** The next word on the same row shares this rhyme, so highlights join. */
+  /** The next word on the same row continues this one's last highlight. */
   joinsNext: boolean;
 }
 
@@ -34,7 +42,7 @@ export const layoutLyrics = (
 
   lines.forEach((line, lineIndex) => {
     let x = 0;
-    line.forEach((word) => {
+    line.forEach((word, wordIndex) => {
       const width = measure(word.text);
       if (x > 0 && x + width > maxWidth) {
         x = 0;
@@ -42,12 +50,18 @@ export const layoutLyrics = (
       }
       const previous = words[words.length - 1];
       if (previous && previous.y === y && x > 0) {
-        previous.joinsNext = !!word.rhyme && previous.rhyme === word.rhyme;
+        previous.joinsNext = joinsNextWord(line[wordIndex - 1], word);
       }
+      let chipX = 0;
+      const chips = wordChips(word).map((chip) => {
+        const placed = { ...chip, x: chipX, width: measure(chip.text) };
+        chipX += placed.width;
+        return placed;
+      });
       words.push({
         line: lineIndex,
         text: word.text,
-        rhyme: word.rhyme,
+        chips,
         x,
         y,
         width,
