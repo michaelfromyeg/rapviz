@@ -51,22 +51,22 @@ const report = (name: string, scores: Score[]) => {
   return overall;
 };
 
-// Floors sit a little under today's scores (dev 0.405, held-out 0.429 and
-// 0.467), so a change that makes detection worse fails here. Run with
-// BENCH_VERBOSE=1 to see every verse.
+// Floors sit a little under today's scores (dev 0.996, held-out 0.959 and
+// 0.970; the old engine scored 0.405 / 0.429 / 0.467), so a change that makes
+// detection worse fails here. Run with BENCH_VERBOSE=1 to see every verse.
 test("rhyme detection on the dev verses", () => {
   const overall = report("DEV", run(VERSES, !!import.meta.env.BENCH_VERBOSE));
-  expect(overall.f1).toBeGreaterThanOrEqual(0.4);
+  expect(overall.f1).toBeGreaterThanOrEqual(0.95);
 });
 
 // Only the overall score: looking at held-out verses one by one while tuning
 // would turn them into dev verses.
 test("rhyme detection on the held-out verses", () => {
   const overall = report("HELD-OUT", run(HELD_OUT, false));
-  expect(overall.f1).toBeGreaterThanOrEqual(0.4);
+  expect(overall.f1).toBeGreaterThanOrEqual(0.9);
 });
 
 test("rhyme detection on the second held-out verses", () => {
   const overall = report("HELD-OUT-2", run(HELD_OUT_2, false));
-  expect(overall.f1).toBeGreaterThanOrEqual(0.45);
+  expect(overall.f1).toBeGreaterThanOrEqual(0.9);
 });

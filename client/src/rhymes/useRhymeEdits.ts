@@ -11,9 +11,15 @@ import {
   type WordRef,
 } from "./edits";
 
-export const STORAGE_KEY = "rapviz.rhymeEdits";
+/**
+ * Edits store rhyme keys, so they only make sense to the analyzer that made
+ * them. Bump the version whenever keys change shape; older edits are dropped.
+ */
+export const STORAGE_KEY = "rapviz.rhymeEdits.v2";
+const OLD_STORAGE_KEYS = ["rapviz.rhymeEdits"];
 
 const loadEdits = (): RhymeEdits => {
+  OLD_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
     return parsed && typeof parsed === "object" ? parsed : {};

@@ -12,50 +12,77 @@ const rhymeOf = (lyrics: string, line: number, word: number) =>
 test("perfect rhymes at the ends of lines share a rhyme", () => {
   const lyrics = "look at that cat\nnice hat";
 
-  expect(rhymeOf(lyrics, 0, 3)).toBe("AE:stop");
-  expect(rhymeOf(lyrics, 1, 1)).toBe("AE:stop");
+  expect(rhymeOf(lyrics, 0, 3)).toBe("AE");
+  expect(rhymeOf(lyrics, 1, 1)).toBe("AE");
 });
 
-test("slant rhymes with similar final consonants share a rhyme", () => {
-  const lyrics = "it's about time\nmake up your mind";
-
-  expect(rhymeOf(lyrics, 0, 2)).toBe("AY:nasal");
-  expect(rhymeOf(lyrics, 1, 3)).toBe("AY:nasal");
-});
-
-test("the same vowel with unlike final consonants is not a rhyme", () => {
+test("words with the same vowel rhyme whatever consonants end them", () => {
   const lyrics = "it's about time\ngive me five";
 
-  expect(rhymeOf(lyrics, 0, 2)).toBeNull();
+  expect(rhymeOf(lyrics, 1, 2)).toBe("AY");
+});
+
+test("words with different vowels don't rhyme", () => {
+  const lyrics = "sit down\nbeat down";
+
+  expect(rhymeOf(lyrics, 0, 0)).toBeNull();
+});
+
+test("caught and cot rhyme, as most American rappers say them", () => {
+  const lyrics = "we talk\non the block";
+
+  expect(rhymeOf(lyrics, 1, 2)).toBe("AA");
 });
 
 test("two-syllable words rhyme on every syllable from the stress", () => {
   const lyrics = "counting money\ncalling honey";
 
-  expect(rhymeOf(lyrics, 0, 1)).toBe("AH.IY:open");
-  expect(rhymeOf(lyrics, 1, 1)).toBe("AH.IY:open");
+  expect(rhymeOf(lyrics, 1, 1)).toBe("AH.IY");
 });
 
-test("a multisyllabic rhyme spanning several words colors the whole phrase", () => {
-  // "pack" and "smash" don't rhyme alone; "pack the bread" / "smash the head" does.
+test("unstressed endings reduce to the same sound", () => {
+  // "better" ends in -er, "lettuce" in -uce; both sound like "uh".
+  const lyrics = "better\nlettuce";
+
+  expect(rhymeOf(lyrics, 1, 0)).toBe("EH.@");
+});
+
+test("a pronoun tucked after a word rhymes along with it", () => {
+  const lyrics = "pull up in the Bentley\nall the haters resent me";
+
+  expect([rhymeOf(lyrics, 1, 3), rhymeOf(lyrics, 1, 4)]).toEqual([
+    "EH.IY",
+    "EH.IY",
+  ]);
+});
+
+test("a rhyme can start at a secondary stress", () => {
+  // The dictionary stresses the end of "petty" too; it still rhymes like "ready".
+  const lyrics = "I been ready\nthey be petty";
+
+  expect(rhymeOf(lyrics, 1, 2)).toBe("EH.IY");
+});
+
+test("words in a multisyllabic phrase each keep the color of their sound", () => {
   const lyrics = "pack the bread\nsmash the head";
 
-  const analysis = analyzeRhymes(lyrics, pronounce);
-
-  expect(analysis.flat().map((word) => word.rhyme)).toEqual([
-    "multi:AE.AH.EH",
-    "multi:AE.AH.EH",
-    "multi:AE.AH.EH",
-    "multi:AE.AH.EH",
-    "multi:AE.AH.EH",
-    "multi:AE.AH.EH",
-  ]);
+  expect(
+    analyzeRhymes(lyrics, pronounce)
+      .flat()
+      .map((word) => word.rhyme),
+  ).toEqual(["AE", null, "EH", "AE", null, "EH"]);
 });
 
 test("rhymes within a single line count", () => {
   const lyrics = "the cat in the hat";
 
-  expect(rhymeOf(lyrics, 0, 1)).toBe("AE:stop");
+  expect(rhymeOf(lyrics, 0, 1)).toBe("AE");
+});
+
+test("a function word at the end of a line rhymes", () => {
+  const lyrics = "they wanna see me\nI'm finally free";
+
+  expect(rhymeOf(lyrics, 0, 3)).toBe("IY");
 });
 
 test("words more than four lines apart don't rhyme", () => {
