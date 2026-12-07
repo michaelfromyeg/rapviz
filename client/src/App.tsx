@@ -30,7 +30,7 @@ const App = (): ReactElement => {
     console.log("Pinging Spotify...");
 
     // Set token
-    let _token = hash.access_token;
+    const _token = hash.access_token;
 
     if (_token) {
       // Set token
@@ -106,14 +106,14 @@ const App = (): ReactElement => {
       // Guard for no song playing or missing data to find lyrics
       if (!item || !item.artists || !item.artists[0] || !item.name) {
         console.warn(
-          "No song playing or missing necessary data to find lyrics"
+          "No song playing or missing necessary data to find lyrics",
         );
         return;
       }
 
       try {
         const response = await fetch(
-          `${serverEndpoint}/lyrics/${item.artists[0].name}/${item.name}`
+          `${serverEndpoint}/lyrics/${item.artists[0].name}/${item.name}`,
         );
 
         if (!response.ok) {

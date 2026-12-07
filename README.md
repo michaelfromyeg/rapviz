@@ -23,27 +23,14 @@ To run the app locally, see the below instructions for the client and server cod
 
 ### Client
 
-The client is written in React, and uses `create-react-app`. Its dependencies are as follows.
+The client is a React app built with Vite. It needs Node 24 (see `client/.nvmrc`).
 
-- `node`, `>=v18.16.0`
-- `npm`, `>=v9.5.1`
-- `yarn` (preferred over `npm`), `>=v1.22.19`
-- (optional) `nvm`, `>=v0.39.2`
-
-To get setup, run the following commands.
-
-```plaintext
-$ cd client
-> (now at **/rapviz/client)
-
-$ yarn
-> yarn install v1.22.19
-> ...
-
-$ yarn start
-> yarn run v1.22.19
-> ...
->
+```sh
+cd client
+npm install
+npm run dev     # http://localhost:3000
+npm test
+npm run build
 ```
 
 ### Server

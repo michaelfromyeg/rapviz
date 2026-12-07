@@ -28,7 +28,7 @@ const PoetryVisualizer = ({ onBack }: PoetryVisualizerProps): ReactElement => {
 
       // TODO(michaelfromyeg): move the lyrics out of the URL?! WTF!
       const response = await fetch(
-        `${serverEndpoint}/song?lyrics=${encodeURIComponent(lyrics)}`
+        `${serverEndpoint}/song?lyrics=${encodeURIComponent(lyrics)}`,
       );
 
       console.log(response);
@@ -87,7 +87,7 @@ const PoetryVisualizer = ({ onBack }: PoetryVisualizerProps): ReactElement => {
 
   const rhymeOutput = useMemo(
     () => buildRhymeOutput(lyrics, rhymes),
-    [lyrics, rhymes]
+    [lyrics, rhymes],
   );
 
   return (

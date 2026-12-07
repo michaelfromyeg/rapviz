@@ -22,7 +22,7 @@ const RhymeVisualizer = ({
       setIsLoading(true);
 
       const response = await fetch(
-        `${serverEndpoint}/song?lyrics=${encodedLyrics}`
+        `${serverEndpoint}/song?lyrics=${encodedLyrics}`,
       );
 
       if (!response.ok) {
@@ -80,7 +80,7 @@ const RhymeVisualizer = ({
   const encodedLyrics = useMemo(() => encodeURIComponent(lyrics), [lyrics]);
   const rhymeOutput = useMemo(
     () => buildRhymeOutput(lyrics, rhymes),
-    [lyrics, rhymes]
+    [lyrics, rhymes],
   );
 
   if (!lyrics) {

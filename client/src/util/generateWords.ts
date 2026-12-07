@@ -61,7 +61,7 @@ const generateRhymes = (lyrics: string, rhymes: string[][]): any => {
     .map((arr: any) => arr.split(" "));
 
   let colorIndex = 0;
-  let colorMap = rhymes.reduce((map: any, rhymeCluster: any) => {
+  const colorMap = rhymes.reduce((map: any, rhymeCluster: any) => {
     map[colors[colorIndex]] = rhymeCluster;
     colorIndex++;
     return map;
@@ -69,13 +69,13 @@ const generateRhymes = (lyrics: string, rhymes: string[][]): any => {
 
   let counter = 0;
 
-  for (let line in parsedWords) {
-    let arr = parsedWords[line];
-    let lineData = [];
+  for (const line in parsedWords) {
+    const arr = parsedWords[line];
+    const lineData = [];
 
-    for (let i in arr) {
-      let parsedWord = parsedWords[line][i];
-      let word = words[counter];
+    for (const i in arr) {
+      const parsedWord = parsedWords[line][i];
+      const word = words[counter];
 
       lineData.push(getWordData(parsedWord, word, colorMap));
       counter++;
@@ -86,8 +86,8 @@ const generateRhymes = (lyrics: string, rhymes: string[][]): any => {
   return wordData;
 };
 
-let getWordData = (parsedWord: any, word: any, colors: any) => {
-  for (let [color, rhymeCluster] of Object.entries(colors)) {
+const getWordData = (parsedWord: any, word: any, colors: any) => {
+  for (const [color, rhymeCluster] of Object.entries(colors)) {
     if ((rhymeCluster as any).includes(parsedWord)) {
       // Contains rhyme
       return {

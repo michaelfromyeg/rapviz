@@ -5,21 +5,22 @@
  * @returns {string}
  */
 export const convertHtmlToRtf = (html: string): string => {
-  let rtfHeader = "{\\rtf1\\ansi\\ansicpg1252\\deff0\\nouicompat\\deflang1033{\\fonttbl{\\f0\\fnil\\fcharset0 Arial;}}";
+  const rtfHeader =
+    "{\\rtf1\\ansi\\ansicpg1252\\deff0\\nouicompat\\deflang1033{\\fonttbl{\\f0\\fnil\\fcharset0 Arial;}}";
   let colorTable = "{\\colortbl ;";
   let content = "\\viewkind4\\uc1\\pard\\f0\\fs22 ";
-  let colorMap: Record<string, number> = {};
+  const colorMap: Record<string, number> = {};
 
   const parser = new DOMParser();
-  const doc = parser.parseFromString(html, 'text/html');
-  const spans = doc.querySelectorAll('span');
+  const doc = parser.parseFromString(html, "text/html");
+  const spans = doc.querySelectorAll("span");
   let colorIndex = 1;
 
   spans.forEach((span: HTMLSpanElement) => {
-    let bgColor = span.style.backgroundColor;
+    const bgColor = span.style.backgroundColor;
     let rtfColorIndex = 0;
 
-    if (bgColor && bgColor !== 'inherit' && bgColor.startsWith('rgb')) {
+    if (bgColor && bgColor !== "inherit" && bgColor.startsWith("rgb")) {
       // Convert RGB CSS color to RTF color table entry and index
       if (!colorMap[bgColor]) {
         const rgbMatch = bgColor.match(/\d+/g); // Extract RGB values
@@ -32,8 +33,9 @@ export const convertHtmlToRtf = (html: string): string => {
       rtfColorIndex = colorMap[bgColor];
     }
 
-    const text = span.textContent?.replace(/\n/g, '\\par\n') || '';
-    content += rtfColorIndex > 0 ? `\\highlight${rtfColorIndex} ${text}` : `${text}`;
+    const text = span.textContent?.replace(/\n/g, "\\par\n") || "";
+    content +=
+      rtfColorIndex > 0 ? `\\highlight${rtfColorIndex} ${text}` : `${text}`;
     content += " ";
   });
 
@@ -41,4 +43,4 @@ export const convertHtmlToRtf = (html: string): string => {
 
   console.log({ html, rtfContent });
   return rtfContent;
-}
+};

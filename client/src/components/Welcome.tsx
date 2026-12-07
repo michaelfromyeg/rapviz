@@ -13,7 +13,7 @@ const Welcome = ({ onPoetry, onUpload }: WelcomeProps): ReactElement => {
       <a
         className="btn btn--loginApp-link"
         href={`${authEndpoint}?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scopes.join(
-          "%20"
+          "%20",
         )}&response_type=token&show_dialog=true`}
       >
         SPOTIFY
