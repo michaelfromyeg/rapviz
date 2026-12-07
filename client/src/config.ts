@@ -1,9 +1,5 @@
 const isDevelopment = import.meta.env.DEV;
 
-export const serverEndpoint = isDevelopment
-  ? "http://localhost:5000"
-  : "https://api.rapviz.michaeldemar.co";
-
 export const authEndpoint = "https://accounts.spotify.com/authorize";
 
 // Replace with your app's client ID, redirect URI and desired scopes

@@ -3,10 +3,10 @@ import { authEndpoint, clientId, redirectUri, scopes } from "../config";
 
 interface WelcomeProps {
   onPoetry: () => void;
-  onUpload: () => void;
+  onSearch: () => void;
 }
 
-const Welcome = ({ onPoetry, onUpload }: WelcomeProps): ReactElement => {
+const Welcome = ({ onPoetry, onSearch }: WelcomeProps): ReactElement => {
   return (
     <div className="welcome">
       <h3>Select your source...</h3>
@@ -21,8 +21,8 @@ const Welcome = ({ onPoetry, onUpload }: WelcomeProps): ReactElement => {
       <button className="btn btn--loginApp-link" onClick={onPoetry}>
         FREESTYLE
       </button>
-      <button className="btn btn--loginApp-link" onClick={onUpload}>
-        UPLOAD
+      <button className="btn btn--loginApp-link" onClick={onSearch}>
+        SEARCH
       </button>
     </div>
   );

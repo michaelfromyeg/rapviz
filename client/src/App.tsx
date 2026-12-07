@@ -1,6 +1,6 @@
 import { ReactElement, useCallback, useEffect, useState } from "react";
 
-import { serverEndpoint } from "./config";
+import { findSong } from "./lyrics/lrclib";
 import hash from "./util/hash";
 
 import Footer from "./components/Footer";
@@ -9,7 +9,7 @@ import PoetryVisualizer from "./components/PoetryVisualizer";
 import RhymeVisualizer from "./components/RhymeVisualizer";
 import Welcome from "./components/Welcome";
 
-import UploadVisualizer from "./components/UploadVisualizer";
+import SearchVisualizer from "./components/SearchVisualizer";
 import "./styles/global.css";
 
 const App = (): ReactElement => {
@@ -57,7 +57,7 @@ const App = (): ReactElement => {
       return;
     }
 
-    if (token === "poetry" || token === "upload") {
+    if (token === "poetry" || token === "search") {
       console.warn(`Called getCurrentlyPlayingSong in ${token} mode`);
       return;
     }
@@ -96,7 +96,7 @@ const App = (): ReactElement => {
   }, []);
 
   useEffect(() => {
-    if (token && token !== "poetry" && token !== "upload") {
+    if (token && token !== "poetry" && token !== "search") {
       getCurrentlyPlayingSong(token);
     }
   }, [token, getCurrentlyPlayingSong]);
@@ -112,19 +112,12 @@ const App = (): ReactElement => {
       }
 
       try {
-        const response = await fetch(
-          `${serverEndpoint}/lyrics/${item.artists[0].name}/${item.name}`,
-        );
-
-        if (!response.ok) {
-          throw new Error(response.statusText);
-        }
-
-        const data = await response.json();
-        console.log({ data });
-
-        // TODO(michaelfromyeg): rename 'data' field of lyrics to something more descriptive
-        setLyrics(data?.lyrics);
+        const song = await findSong({
+          artist: item.artists[0].name,
+          track: item.name,
+          durationSec: item.duration_ms / 1000,
+        });
+        setLyrics(song?.lyrics ?? "");
       } catch (error) {
         console.error(error);
       }
@@ -137,8 +130,8 @@ const App = (): ReactElement => {
     setToken("poetry");
   };
 
-  const onUpload = (): void => {
-    setToken("upload");
+  const onSearch = (): void => {
+    setToken("search");
   };
 
   const onBack = () => {
@@ -148,11 +141,11 @@ const App = (): ReactElement => {
   return (
     <div className="app">
       <Header />
-      {!token && <Welcome onPoetry={onPoetry} onUpload={onUpload} />}
+      {!token && <Welcome onPoetry={onPoetry} onSearch={onSearch} />}
       {/* TODO(michaelfromyeg): rename; add song search (without Spotify) */}
       {token && token === "poetry" && <PoetryVisualizer onBack={onBack} />}
-      {token && token === "upload" && <UploadVisualizer onBack={onBack} />}
-      {token && token !== "poetry" && (
+      {token && token === "search" && <SearchVisualizer onBack={onBack} />}
+      {token && token !== "poetry" && token !== "search" && (
         <RhymeVisualizer
           item={item}
           isPlaying={isPlaying}
