@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { activeLineAt, parseLrc } from "../lyrics/lrc";
 import { findSong, type Song } from "../lyrics/lrclib";
 import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
-import { logout } from "../spotify/auth";
+import { getAccessToken, logout } from "../spotify/auth";
+import { getDisplayName } from "../spotify/player";
 import useNowPlaying from "../spotify/useNowPlaying";
 import CopyButton from "./CopyButton";
 import Player from "./Player";
@@ -23,6 +24,21 @@ type LyricsState =
 /** Rhymes for whatever's playing on Spotify, following along when synced. */
 const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
   const { state, progressMs } = useNowPlaying();
+  const [displayName, setDisplayName] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getAccessToken()
+      .then((token) => (token ? getDisplayName(token) : null))
+      .then((name) => {
+        if (!cancelled) setDisplayName(name);
+      })
+      // The greeting is a nicety; the screen works without it.
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const nowPlaying = state.status === "ready" ? state.nowPlaying : null;
   const analyze = useRhymeAnalyzer();
   const outputRef = useRef<HTMLDivElement>(null);
@@ -109,7 +125,11 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
   } else {
     body = (
       <div className="spotify">
-        <Player nowPlaying={nowPlaying} progressMs={progressMs} />
+        <Player
+          nowPlaying={nowPlaying}
+          progressMs={progressMs}
+          synced={song ? timedLines !== null : null}
+        />
         <div className="panel">
           {lyricsState.status === "loading" && (
             <p className="notice">Finding lyrics...</p>
@@ -136,7 +156,10 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
 
   return (
     <main className="screen">
-      <Toolbar title="Spotify" onBack={onBack}>
+      <Toolbar
+        title={displayName ? `Hi, ${displayName}!` : "Spotify"}
+        onBack={onBack}
+      >
         <CopyButton target={outputRef} disabled={!song} />
         <button className="btn btn--ghost" onClick={handleLogout}>
           Log out

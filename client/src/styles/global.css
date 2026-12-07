@@ -522,3 +522,34 @@ a {
 .upload input::file-selector-button:hover {
   background: var(--surface-hover);
 }
+
+.now-playing__album {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.now-playing__times {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.now-playing__link {
+  font-size: 0.85rem;
+}
+
+.badge {
+  align-self: flex-start;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.badge--on {
+  border-color: var(--accent);
+  color: var(--accent);
+}

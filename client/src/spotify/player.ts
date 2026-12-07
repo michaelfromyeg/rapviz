@@ -7,6 +7,8 @@ export interface NowPlaying {
   durationMs: number;
   progressMs: number;
   isPlaying: boolean;
+  /** The track's page on open.spotify.com. */
+  url: string | null;
 }
 
 interface SpotifyTrack {
@@ -15,6 +17,7 @@ interface SpotifyTrack {
   duration_ms: number;
   artists: { name: string }[];
   album: { name: string; images: { url: string }[] };
+  external_urls?: { spotify?: string };
 }
 
 /**
@@ -46,5 +49,20 @@ export const getNowPlaying = async (
     durationMs: track.duration_ms,
     progressMs: data.progress_ms ?? 0,
     isPlaying: data.is_playing,
+    url: track.external_urls?.spotify ?? null,
   };
+};
+
+/** The logged-in user's display name, or null if they haven't set one. */
+export const getDisplayName = async (
+  accessToken: string,
+): Promise<string | null> => {
+  const response = await fetch("https://api.spotify.com/v1/me", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok) {
+    throw new Error(`Spotify request failed (${response.status})`);
+  }
+  const data = await response.json();
+  return data.display_name || null;
 };
