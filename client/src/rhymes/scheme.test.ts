@@ -2,11 +2,12 @@ import { expect, test } from "vitest";
 
 import type { RhymedLine } from "./analyze";
 import { endRhymeScheme } from "./scheme";
+import { word } from "./testing";
 
 // A line whose last word has the given rhyme key (null: no rhyme).
 const endsWith = (rhyme: string | null): RhymedLine => [
-  { text: "so", rhyme: null },
-  { text: "word", rhyme },
+  word("so"),
+  word("word", rhyme),
 ];
 
 test("couplets get one letter per pair", () => {

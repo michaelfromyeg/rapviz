@@ -80,30 +80,40 @@ export const renderLyricsImage = async (
 
   layout.words.forEach((word, i) => {
     const midY = top + word.y + LINE_HEIGHT / 2;
-    const color = word.rhyme ? colors.get(word.rhyme) : undefined;
-    if (color) {
-      // Joined chips meet edge to edge with square corners where they touch.
-      const joinsPrev = layout.words[i - 1]?.joinsNext ?? false;
-      const extra = word.joinsNext ? wordGap - padX * 2 : 0;
-      const radius = 8;
-      context.fillStyle = color;
-      context.beginPath();
-      context.roundRect(
-        PADDING + word.x - padX,
-        midY - FONT_SIZE * 0.7,
-        word.width + padX * 2 + extra,
-        FONT_SIZE * 1.4,
-        [
-          joinsPrev ? 0 : radius,
-          word.joinsNext ? 0 : radius,
-          word.joinsNext ? 0 : radius,
-          joinsPrev ? 0 : radius,
-        ],
-      );
-      context.fill();
-    }
-    context.fillStyle = color ? "#1a0a05" : "#fdf2e9";
-    context.fillText(word.text, PADDING + word.x, midY);
+    const joinsPrev = layout.words[i - 1]?.joinsNext ?? false;
+    word.chips.forEach((chip, ci) => {
+      const color = chip.rhyme ? colors.get(chip.rhyme) : undefined;
+      const left = PADDING + word.x + chip.x;
+      if (color) {
+        // Highlights that touch, inside a word or across a joined space,
+        // meet edge to edge with square corners.
+        const first = ci === 0;
+        const last = ci === word.chips.length - 1;
+        const touchesPrev = first ? joinsPrev : !!word.chips[ci - 1].rhyme;
+        const touchesNext = last ? word.joinsNext : !!word.chips[ci + 1].rhyme;
+        const padLeft = first && !joinsPrev ? padX : 0;
+        const padRight = last && !word.joinsNext ? padX : 0;
+        const extra = last && word.joinsNext ? wordGap : 0;
+        const radius = 8;
+        context.fillStyle = color;
+        context.beginPath();
+        context.roundRect(
+          left - padLeft,
+          midY - FONT_SIZE * 0.7,
+          chip.width + padLeft + padRight + extra,
+          FONT_SIZE * 1.4,
+          [
+            touchesPrev ? 0 : radius,
+            touchesNext ? 0 : radius,
+            touchesNext ? 0 : radius,
+            touchesPrev ? 0 : radius,
+          ],
+        );
+        context.fill();
+      }
+      context.fillStyle = color ? "#1a0a05" : "#fdf2e9";
+      context.fillText(chip.text, left, midY);
+    });
   });
 
   context.fillStyle = "rgba(253, 242, 233, 0.7)";

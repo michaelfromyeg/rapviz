@@ -27,7 +27,7 @@ export const SONGS = annotations as Song[];
 /** As far apart as the analyzer looks for a rhyme. */
 export const PAIR_WINDOW = 4;
 
-/** Pairs each labeled word with the key the analyzer gave it. */
+/** Pairs each labeled word with the keys the analyzer gave its syllables. */
 export const coloredWords = (
   song: Song,
   detected: RhymedLine[],
@@ -37,5 +37,6 @@ export const coloredWords = (
     if (!word) {
       throw new Error(`${song.name}: no word ${index} on line ${lyricLine}`);
     }
-    return { line: videoLine, colors, rhyme: word.rhyme };
+    const rhymes = word.syllables.flatMap((s) => (s.rhyme ? [s.rhyme] : []));
+    return { line: videoLine, colors, rhymes };
   });

@@ -44,7 +44,7 @@ const printComparison = (song: Song, lyrics: string) => {
           const colors = gold.get(`${li}:${wi}`);
           if (!colors) return word.text;
           const g = colors.length ? colors.join(",") : "-";
-          return `${word.text}[${g}|${word.rhyme ?? "-"}]`;
+          return `${word.syllables.map((s) => `${s.text}:${s.rhyme ?? "-"}`).join("|")}[${g}]`;
         })
         .join(" "),
     )
@@ -83,15 +83,16 @@ const report = (split: Song["split"]) => {
   return t;
 };
 
-// Floors sit a little under today's scores (dev 0.648, held-out 0.574; the
-// engine before tuning on these songs scored 0.457 / 0.312). Tune on dev with
-// BENCH_VERBOSE=1; look at held-out only as a total, and only once you're done.
+// Floors sit a little under today's scores (dev 0.681, held-out 0.630). The
+// word-level engine scored 0.648 / 0.574, and before tuning on these songs
+// 0.457 / 0.312. Tune on dev with BENCH_VERBOSE=1; look at held-out only as a
+// total, and only once you're done.
 describe.skipIf(!import.meta.env.REAL_BENCH)("real songs", () => {
   test("dev", () => {
-    expect(report("dev").f1).toBeGreaterThanOrEqual(0.62);
+    expect(report("dev").f1).toBeGreaterThanOrEqual(0.66);
   });
 
   test("held out", () => {
-    expect(report("heldout").f1).toBeGreaterThanOrEqual(0.55);
+    expect(report("heldout").f1).toBeGreaterThanOrEqual(0.61);
   });
 });

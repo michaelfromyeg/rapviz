@@ -353,11 +353,19 @@ a {
   font-weight: 400;
 }
 
-.word--rhyme {
-  padding: 0.1em 0.25em;
+.syllable--rhyme {
+  padding: 0.1em 0;
   border-radius: 0.3em;
   color: #1a0a05;
   box-decoration-break: clone;
+}
+
+.syllable--pad-start {
+  padding-left: 0.25em;
+}
+
+.syllable--pad-end {
+  padding-right: 0.25em;
 }
 
 .output--synced .output-line {
@@ -517,14 +525,12 @@ a {
   padding: 0.1em 0;
 }
 
-.word--joins-prev {
-  padding-left: 0;
+.syllable--touches-prev {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
 
-.word--joins-next {
-  padding-right: 0;
+.syllable--touches-next {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }

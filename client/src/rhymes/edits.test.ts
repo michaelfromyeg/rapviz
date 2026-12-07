@@ -2,9 +2,10 @@ import { expect, test } from "vitest";
 
 import type { RhymedLine } from "./analyze";
 import { applyEdits, editKey, paint, resetEdits } from "./edits";
+import { word } from "./testing";
 
 const line = (...words: [string, string | null][]): RhymedLine =>
-  words.map(([text, rhyme]) => ({ text, rhyme }));
+  words.map(([text, rhyme]) => word(text, rhyme));
 
 test("an edit changes the rhyme of the word it names", () => {
   const lines = [line(["blue", null], ["cat", "AE:stop"])];

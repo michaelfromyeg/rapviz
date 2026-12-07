@@ -9,6 +9,12 @@ const pronounce = createPronouncer(dictionary);
 const rhymeOf = (lyrics: string, line: number, word: number) =>
   analyzeRhymes(lyrics, pronounce)[line][word].rhyme;
 
+/** Each syllable of a word as "text:key", "-" for no rhyme. */
+const syllablesOf = (lyrics: string, line: number, word: number) =>
+  analyzeRhymes(lyrics, pronounce)[line][word].syllables.map(
+    (syllable) => `${syllable.text}:${syllable.rhyme ?? "-"}`,
+  );
+
 test("perfect rhymes at the ends of lines share a rhyme", () => {
   const lyrics = "look at that cat\nnice hat";
 
@@ -34,10 +40,28 @@ test("the vowels of caught and cot stay apart, as breakdown videos hear them", (
   expect(rhymeOf(lyrics, 1, 2)).toBeNull();
 });
 
-test("two-syllable words rhyme on every syllable from the stress", () => {
+test("each syllable of a word rhymes on its own vowel", () => {
   const lyrics = "counting money\ncalling honey";
 
-  expect(rhymeOf(lyrics, 1, 1)).toBe("AH.IY");
+  expect(syllablesOf(lyrics, 1, 1)).toEqual(["ho:AH", "ney:IY"]);
+});
+
+test("a word shown whole takes the rhyme of its stressed syllable", () => {
+  const lyrics = "counting money\ncalling honey";
+
+  expect(rhymeOf(lyrics, 1, 1)).toBe("AH");
+});
+
+test("one word can rhyme with two others, a syllable each", () => {
+  const lyrics = "that was nasty\nthrow a party";
+
+  expect(syllablesOf(lyrics, 0, 2)).toEqual(["nas:AE", "ty:IY"]);
+});
+
+test("an r-colored vowel doesn't rhyme with the plain one", () => {
+  const lyrics = "fast car\nwe got";
+
+  expect(rhymeOf(lyrics, 1, 1)).toBeNull();
 });
 
 test("an unstressed ending after the rhyme doesn't change it", () => {
@@ -52,12 +76,12 @@ test("a pronoun that adds no new vowel doesn't join the rhyme", () => {
   expect(rhymeOf(lyrics, 0, 1)).toBeNull();
 });
 
-test("a pronoun tucked after a word rhymes along with it", () => {
+test("a pronoun at the end of a line rhymes like the syllable it echoes", () => {
   const lyrics = "pull up in the Bentley\nall the haters resent me";
 
-  expect([rhymeOf(lyrics, 1, 3), rhymeOf(lyrics, 1, 4)]).toEqual([
-    "EH.IY",
-    "EH.IY",
+  expect([syllablesOf(lyrics, 1, 3), syllablesOf(lyrics, 1, 4)]).toEqual([
+    ["re:-", "sent:EH"],
+    ["me:IY"],
   ]);
 });
 
@@ -65,7 +89,7 @@ test("a rhyme can start at a secondary stress", () => {
   // The dictionary stresses the end of "petty" too; it still rhymes like "ready".
   const lyrics = "I been ready\nthey be petty";
 
-  expect(rhymeOf(lyrics, 1, 2)).toBe("EH.IY");
+  expect(syllablesOf(lyrics, 1, 2)).toEqual(["pet:EH", "ty:IY"]);
 });
 
 test("words in a multisyllabic phrase each keep the color of their sound", () => {
@@ -142,8 +166,16 @@ test("unknown words are kept without a rhyme", () => {
 
   expect(analyzeRhymes(lyrics, pronounce)).toEqual([
     [
-      { text: "skrrt", rhyme: null },
-      { text: "skrrt", rhyme: null },
+      {
+        text: "skrrt",
+        rhyme: null,
+        syllables: [{ text: "skrrt", rhyme: null }],
+      },
+      {
+        text: "skrrt",
+        rhyme: null,
+        syllables: [{ text: "skrrt", rhyme: null }],
+      },
     ],
   ]);
 });

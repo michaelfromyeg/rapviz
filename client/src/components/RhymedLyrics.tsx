@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import type { RhymedLine } from "../rhymes/analyze";
+import { joinsNextWord, wordChips } from "../rhymes/chips";
 import { assignColors } from "../rhymes/colors";
 import type { WordRef } from "../rhymes/edits";
 import { endRhymeScheme } from "../rhymes/scheme";
@@ -89,28 +90,31 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
               }
             >
               {line.map((word, wi) => {
-                const rhymeAt = (index: number) =>
+                const shown = (index: number) =>
                   revealedWords === undefined ||
                   lineStart + index < revealedWords
-                    ? (line[index]?.rhyme ?? null)
-                    : null;
-                const rhyme = rhymeAt(wi);
-                const color = rhyme ? colors.get(rhyme) : undefined;
-                // Adjacent words that rhyme as one phrase share one highlight.
-                const joinsNext = !!rhyme && rhymeAt(wi + 1) === rhyme;
-                const joinsPrev = !!rhyme && rhymeAt(wi - 1) === rhyme;
+                    ? line[index]
+                    : undefined;
+                const current = shown(wi);
+                const chips = current
+                  ? wordChips(current)
+                  : [{ text: word.text, rhyme: null }];
+                const joinsPrev =
+                  wi > 0 && !!current && joinsNextWord(line[wi - 1], current);
+                const joinsNext =
+                  !!current && joinsNextWord(current, shown(wi + 1));
+                const isSelected =
+                  selected?.line === li && selected.word === wi;
                 const className = [
                   "word",
-                  rhyme && "word--rhyme",
-                  joinsPrev && "word--joins-prev",
-                  joinsNext && "word--joins-next",
                   onWordClick && "word--editable",
-                  selected?.line === li &&
-                    selected.word === wi &&
-                    "word--selected",
+                  isSelected && "word--selected",
                 ]
                   .filter(Boolean)
                   .join(" ");
+                const gapColor = joinsNext
+                  ? colors.get(chips[chips.length - 1].rhyme ?? "")
+                  : undefined;
                 return (
                   <Fragment key={wi}>
                     <span
@@ -118,8 +122,7 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
                       {...(onWordClick && {
                         role: "button",
                         tabIndex: 0,
-                        "aria-pressed":
-                          selected?.line === li && selected.word === wi,
+                        "aria-pressed": isSelected,
                         onClick: () => onWordClick({ line: li, word: wi }),
                         onKeyDown: (event: KeyboardEvent) => {
                           if (event.key === "Enter" || event.key === " ") {
@@ -128,14 +131,52 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
                           }
                         },
                       })}
-                      style={color ? { backgroundColor: color } : undefined}
                     >
-                      {word.text}
+                      {chips.map((chip, ci) => {
+                        const color = chip.rhyme
+                          ? colors.get(chip.rhyme)
+                          : undefined;
+                        if (!color) {
+                          return (
+                            <span key={ci} className="syllable">
+                              {chip.text}
+                            </span>
+                          );
+                        }
+                        // Highlights that touch, inside a word or across a
+                        // joined space, meet with square corners.
+                        const first = ci === 0;
+                        const last = ci === chips.length - 1;
+                        const touchesPrev = first
+                          ? joinsPrev
+                          : !!chips[ci - 1].rhyme;
+                        const touchesNext = last
+                          ? joinsNext
+                          : !!chips[ci + 1].rhyme;
+                        const chipClass = [
+                          "syllable syllable--rhyme",
+                          first && !joinsPrev && "syllable--pad-start",
+                          last && !joinsNext && "syllable--pad-end",
+                          touchesPrev && "syllable--touches-prev",
+                          touchesNext && "syllable--touches-next",
+                        ]
+                          .filter(Boolean)
+                          .join(" ");
+                        return (
+                          <span
+                            key={ci}
+                            className={chipClass}
+                            style={{ backgroundColor: color }}
+                          >
+                            {chip.text}
+                          </span>
+                        );
+                      })}
                     </span>
-                    {joinsNext ? (
+                    {gapColor ? (
                       <span
                         className="word-gap"
-                        style={{ backgroundColor: color }}
+                        style={{ backgroundColor: gapColor }}
                       >
                         {" "}
                       </span>
