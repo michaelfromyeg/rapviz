@@ -91,3 +91,50 @@ test("while streaming, revealed words keep the color they'll have at the end", (
 
   expect(screen.getByText("cat").style.backgroundColor).not.toBe("");
 });
+
+test("each line is labeled with its end-rhyme scheme letter", () => {
+  const { container } = render(
+    <RhymedLyrics
+      lines={[
+        [{ text: "cat", rhyme: "AE" }],
+        [{ text: "hat", rhyme: "AE" }],
+        [{ text: "moon", rhyme: null }],
+      ]}
+    />,
+  );
+
+  expect(
+    [...container.querySelectorAll(".output-line")].map((line) =>
+      line.getAttribute("data-scheme"),
+    ),
+  ).toEqual(["A", "A", "X"]);
+});
+
+test("scheme letters stay out of the text, so copying doesn't pick them up", () => {
+  const { container } = render(
+    <RhymedLyrics
+      lines={[[{ text: "cat", rhyme: "AE" }], [{ text: "hat", rhyme: "AE" }]]}
+    />,
+  );
+
+  expect(container.textContent).toBe("cat hat ");
+});
+
+test("while streaming, a line's letter waits until the whole line is in", () => {
+  const { container } = render(
+    <RhymedLyrics
+      lines={[
+        [{ text: "cat", rhyme: "AE" }],
+        [
+          { text: "nice", rhyme: null },
+          { text: "hat", rhyme: "AE" },
+        ],
+      ]}
+      revealedWords={2}
+    />,
+  );
+
+  expect(
+    container.querySelectorAll(".output-line")[1].hasAttribute("data-scheme"),
+  ).toBe(false);
+});

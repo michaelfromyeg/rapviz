@@ -148,3 +148,18 @@ test("editing one rhyme doesn't recolor the others", async () => {
 
   expect(screen.getByText("cat").style.backgroundColor).toBe(before);
 });
+
+test("fixes saved by an older version of the analyzer are dropped", async () => {
+  localStorage.setItem(
+    "rapviz.rhymeEdits",
+    JSON.stringify({ "nice hat\u00001": null }),
+  );
+  render(<PoetryVisualizer onBack={() => {}} />);
+
+  await userEvent.type(
+    await screen.findByLabelText("Lyrics"),
+    "look at that cat{enter}nice hat",
+  );
+
+  expect((await screen.findByText("hat")).style.backgroundColor).not.toBe("");
+});

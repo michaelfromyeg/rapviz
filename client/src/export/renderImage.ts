@@ -1,5 +1,6 @@
 import type { RhymedLine } from "../rhymes/analyze";
 import { assignColors } from "../rhymes/colors";
+import { endRhymeScheme, NO_END_RHYME } from "../rhymes/scheme";
 import { layoutLyrics } from "./layout";
 
 const WIDTH = 1080;
@@ -61,6 +62,20 @@ export const renderLyricsImage = async (
   context.fillText(title, PADDING, PADDING + 30, WIDTH - PADDING * 2);
 
   const top = PADDING + headerHeight;
+
+  // End-rhyme letters in the left margin, beside each line's first row.
+  const scheme = endRhymeScheme(lines);
+  context.textAlign = "center";
+  context.font = `700 22px ${FONT}`;
+  layout.words.forEach((word, i) => {
+    const label = scheme[word.line];
+    if (!label || layout.words[i - 1]?.line === word.line) return;
+    context.fillStyle =
+      label === NO_END_RHYME ? "rgba(253, 242, 233, 0.5)" : "#ffb020";
+    context.fillText(label, PADDING / 2, top + word.y + LINE_HEIGHT / 2);
+  });
+  context.textAlign = "start";
+
   context.font = `${FONT_SIZE}px ${FONT}`;
 
   layout.words.forEach((word, i) => {
