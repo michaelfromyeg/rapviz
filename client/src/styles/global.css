@@ -44,6 +44,7 @@ div.lyric > .time {
 .app {
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
 
   align-items: center;
 }
@@ -241,11 +242,9 @@ body {
 
 .footer {
   width: 100%;
-  position: fixed;
-  bottom: 0px;
+  margin-top: auto;
+  padding: 20px 0 10px;
   text-align: center;
-
-  margin-bottom: 10px;
 }
 
 .footer-text {
@@ -311,4 +310,26 @@ input {
   position: relative !important;
   top: 9px !important;
   color: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.output-line {
+  min-height: 1.4em;
+  line-height: 1.8;
+}
+
+.word--rhyme {
+  color: #1a1a1a;
+  border-radius: 0.25em;
+  padding: 0 0.15em;
 }

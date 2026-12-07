@@ -1,46 +1,34 @@
+const escapeRtf = (text: string): string =>
+  text.replace(/[\\{}]/g, (c) => `\\${c}`);
+
 /**
- * As title. ChatGPT wrote this.
- *
- * @param {string} html
- * @returns {string}
+ * Converts rendered lyrics (see RhymedLyrics: a `.output-line` per line, a
+ * `.word` span per word) to RTF, keeping each word's highlight color.
  */
 export const convertHtmlToRtf = (html: string): string => {
-  const rtfHeader =
-    "{\\rtf1\\ansi\\ansicpg1252\\deff0\\nouicompat\\deflang1033{\\fonttbl{\\f0\\fnil\\fcharset0 Arial;}}";
-  let colorTable = "{\\colortbl ;";
-  let content = "\\viewkind4\\uc1\\pard\\f0\\fs22 ";
-  const colorMap: Record<string, number> = {};
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const colorIndex = new Map<string, number>();
+  let colorTable = "";
+  let body = "";
 
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
-  const spans = doc.querySelectorAll("span");
-  let colorIndex = 1;
+  for (const line of doc.querySelectorAll(".output-line")) {
+    const words = [...line.querySelectorAll<HTMLSpanElement>(".word")].map(
+      (span) => {
+        const text = escapeRtf(span.textContent ?? "");
+        const rgb = span.style.backgroundColor.match(/\d+/g);
+        if (!rgb) return text;
 
-  spans.forEach((span: HTMLSpanElement) => {
-    const bgColor = span.style.backgroundColor;
-    let rtfColorIndex = 0;
-
-    if (bgColor && bgColor !== "inherit" && bgColor.startsWith("rgb")) {
-      // Convert RGB CSS color to RTF color table entry and index
-      if (!colorMap[bgColor]) {
-        const rgbMatch = bgColor.match(/\d+/g); // Extract RGB values
-        if (rgbMatch) {
-          const [r, g, b] = rgbMatch.map(Number);
+        const key = rgb.join(",");
+        if (!colorIndex.has(key)) {
+          const [r, g, b] = rgb;
           colorTable += `\\red${r}\\green${g}\\blue${b};`;
-          colorMap[bgColor] = colorIndex++;
+          colorIndex.set(key, colorIndex.size + 1);
         }
-      }
-      rtfColorIndex = colorMap[bgColor];
-    }
+        return `{\\highlight${colorIndex.get(key)} ${text}}`;
+      },
+    );
+    body += `${words.join(" ")}\\par\n`;
+  }
 
-    const text = span.textContent?.replace(/\n/g, "\\par\n") || "";
-    content +=
-      rtfColorIndex > 0 ? `\\highlight${rtfColorIndex} ${text}` : `${text}`;
-    content += " ";
-  });
-
-  const rtfContent = `${rtfHeader}${colorTable}}${content}\\cf0\\highlight0 }`;
-
-  console.log({ html, rtfContent });
-  return rtfContent;
+  return `{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}{\\colortbl ;${colorTable}}\\f0\\fs22 ${body}}`;
 };
