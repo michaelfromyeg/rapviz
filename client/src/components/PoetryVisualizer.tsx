@@ -1,7 +1,9 @@
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 
+import useReveal from "../hooks/useReveal";
 import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
 import CopyButton from "./CopyButton";
+import PlayButton from "./PlayButton";
 import RhymedLyrics from "./RhymedLyrics";
 import Toolbar from "./Toolbar";
 
@@ -26,10 +28,23 @@ const PoetryVisualizer = ({ onBack }: PoetryVisualizerProps) => {
     () => (analyze ? analyze(deferredLyrics) : []),
     [analyze, deferredLyrics],
   );
+  const reveal = useReveal(lines.flat().length);
+
+  const handleChange = (value: string) => {
+    // Editing mid-stream would reveal a moving target; show everything instead.
+    reveal.stop();
+    setLyrics(value);
+  };
 
   return (
     <main className="screen">
       <Toolbar title="Freestyle" onBack={onBack}>
+        <PlayButton
+          playing={reveal.playing}
+          onPlay={reveal.play}
+          onPause={reveal.pause}
+          disabled={!lyrics || !analyze}
+        />
         <CopyButton target={outputRef} disabled={!lyrics} />
       </Toolbar>
       <div className="freestyle">
@@ -38,14 +53,14 @@ const PoetryVisualizer = ({ onBack }: PoetryVisualizerProps) => {
             className="editor"
             aria-label="Lyrics"
             value={lyrics}
-            onChange={(event) => setLyrics(event.target.value)}
+            onChange={(event) => handleChange(event.target.value)}
             placeholder="Write your bars here, one line per bar..."
             spellCheck={false}
           />
           {!lyrics && (
             <button
               className="btn btn--ghost btn--small"
-              onClick={() => setLyrics(EXAMPLE)}
+              onClick={() => handleChange(EXAMPLE)}
             >
               Try an example
             </button>
@@ -55,7 +70,11 @@ const PoetryVisualizer = ({ onBack }: PoetryVisualizerProps) => {
           {!analyze ? (
             <p className="notice">Loading the rhyming dictionary...</p>
           ) : lyrics ? (
-            <RhymedLyrics ref={outputRef} lines={lines} />
+            <RhymedLyrics
+              ref={outputRef}
+              lines={lines}
+              revealedWords={reveal.revealed ?? undefined}
+            />
           ) : (
             <p className="notice">
               Rhymes show up here as you type. Matching colors share a sound.

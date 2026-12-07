@@ -27,11 +27,16 @@ interface RhymedLyricsProps {
   lines: RhymedLine[];
   /** Index of the line being sung, for synced lyrics; kept scrolled into view. */
   activeLine?: number;
+  /**
+   * When streaming, only this many words (counted through the whole song)
+   * show their highlight; the rest wait their turn. Undefined shows all.
+   */
+  revealedWords?: number;
 }
 
 /** Lyrics with each rhyme sound highlighted in its own color. */
 const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
-  ({ lines, activeLine }, ref): ReactElement => {
+  ({ lines, activeLine, revealedWords }, ref): ReactElement => {
     const activeRef = useRef<HTMLParagraphElement>(null);
 
     useEffect(() => {
@@ -49,6 +54,13 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
       }
     }
 
+    const lineStarts: number[] = [];
+    let wordCount = 0;
+    for (const line of lines) {
+      lineStarts.push(wordCount);
+      wordCount += line.length;
+    }
+
     return (
       <div
         ref={ref}
@@ -56,54 +68,61 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
           activeLine === undefined ? "output" : "output output--synced"
         }
       >
-        {lines.map((line, li) => (
-          <p
-            key={li}
-            ref={li === activeLine ? activeRef : undefined}
-            className={
-              li === activeLine
-                ? "output-line output-line--active"
-                : "output-line"
-            }
-          >
-            {line.map((word, wi) => {
-              const color = word.rhyme ? colors.get(word.rhyme) : undefined;
-              // Adjacent words that rhyme as one phrase share one highlight.
-              const joinsNext =
-                !!word.rhyme && line[wi + 1]?.rhyme === word.rhyme;
-              const joinsPrev =
-                !!word.rhyme && line[wi - 1]?.rhyme === word.rhyme;
-              const className = [
-                "word",
-                word.rhyme && "word--rhyme",
-                joinsPrev && "word--joins-prev",
-                joinsNext && "word--joins-next",
-              ]
-                .filter(Boolean)
-                .join(" ");
-              return (
-                <Fragment key={wi}>
-                  <span
-                    className={className}
-                    style={color ? { backgroundColor: color } : undefined}
-                  >
-                    {word.text}
-                  </span>
-                  {joinsNext ? (
+        {lines.map((line, li) => {
+          const lineStart = lineStarts[li];
+          return (
+            <p
+              key={li}
+              ref={li === activeLine ? activeRef : undefined}
+              className={
+                li === activeLine
+                  ? "output-line output-line--active"
+                  : "output-line"
+              }
+            >
+              {line.map((word, wi) => {
+                const rhymeAt = (index: number) =>
+                  revealedWords === undefined ||
+                  lineStart + index < revealedWords
+                    ? (line[index]?.rhyme ?? null)
+                    : null;
+                const rhyme = rhymeAt(wi);
+                const color = rhyme ? colors.get(rhyme) : undefined;
+                // Adjacent words that rhyme as one phrase share one highlight.
+                const joinsNext = !!rhyme && rhymeAt(wi + 1) === rhyme;
+                const joinsPrev = !!rhyme && rhymeAt(wi - 1) === rhyme;
+                const className = [
+                  "word",
+                  rhyme && "word--rhyme",
+                  joinsPrev && "word--joins-prev",
+                  joinsNext && "word--joins-next",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
+                return (
+                  <Fragment key={wi}>
                     <span
-                      className="word-gap"
-                      style={{ backgroundColor: color }}
+                      className={className}
+                      style={color ? { backgroundColor: color } : undefined}
                     >
-                      {" "}
+                      {word.text}
                     </span>
-                  ) : (
-                    " "
-                  )}
-                </Fragment>
-              );
-            })}
-          </p>
-        ))}
+                    {joinsNext ? (
+                      <span
+                        className="word-gap"
+                        style={{ backgroundColor: color }}
+                      >
+                        {" "}
+                      </span>
+                    ) : (
+                      " "
+                    )}
+                  </Fragment>
+                );
+              })}
+            </p>
+          );
+        })}
       </div>
     );
   },

@@ -37,3 +37,27 @@ test("the example button fills in bars to try", async () => {
     (screen.getByLabelText("Lyrics") as HTMLTextAreaElement).value,
   ).toMatch(/^Money in the bank/);
 });
+
+test("play streams the highlights in, starting from nothing", async () => {
+  render(<PoetryVisualizer onBack={() => {}} />);
+  await userEvent.type(
+    await screen.findByLabelText("Lyrics"),
+    "look at that cat{enter}nice hat",
+  );
+  await screen.findByText("cat");
+
+  await userEvent.click(screen.getByRole("button", { name: "Play" }));
+
+  expect(screen.getByText("cat").style.backgroundColor).toBe("");
+});
+
+test("typing while streaming shows every highlight again", async () => {
+  render(<PoetryVisualizer onBack={() => {}} />);
+  const editor = await screen.findByLabelText("Lyrics");
+  await userEvent.type(editor, "look at that cat{enter}nice hat");
+  await userEvent.click(screen.getByRole("button", { name: "Play" }));
+
+  await userEvent.type(editor, " sat");
+
+  expect((await screen.findByText("cat")).style.backgroundColor).not.toBe("");
+});

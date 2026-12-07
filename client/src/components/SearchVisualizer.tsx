@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 
 import { searchSongs, stripTimestamps, type Song } from "../lyrics/lrclib";
+import useReveal from "../hooks/useReveal";
 import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
 import CopyButton from "./CopyButton";
+import PlayButton from "./PlayButton";
 import RhymedLyrics from "./RhymedLyrics";
 import Toolbar from "./Toolbar";
 
@@ -33,12 +35,18 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
     () => (analyze && selection?.lyrics ? analyze(selection.lyrics) : []),
     [analyze, selection],
   );
+  const reveal = useReveal(lines.flat().length);
+
+  const choose = (next: Selection | null) => {
+    reveal.stop();
+    setSelection(next);
+  };
 
   const handleSearch = async (event: FormEvent) => {
     event.preventDefault();
     if (!query.trim()) return;
 
-    setSelection(null);
+    choose(null);
     setSearch({ status: "loading" });
     try {
       setSearch({ status: "done", songs: await searchSongs(query.trim()) });
@@ -52,7 +60,7 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
-    setSelection({
+    choose({
       title: file.name,
       lyrics: stripTimestamps(await file.text()),
     });
@@ -61,14 +69,24 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
   if (selection) {
     return (
       <main className="screen">
-        <Toolbar title={selection.title} onBack={() => setSelection(null)}>
+        <Toolbar title={selection.title} onBack={() => choose(null)}>
+          <PlayButton
+            playing={reveal.playing}
+            onPlay={reveal.play}
+            onPause={reveal.pause}
+            disabled={!selection.lyrics || !analyze}
+          />
           <CopyButton target={outputRef} disabled={!selection.lyrics} />
         </Toolbar>
         <div className="panel">
           {!selection.lyrics ? (
             <p className="notice">No lyrics for this one.</p>
           ) : analyze ? (
-            <RhymedLyrics ref={outputRef} lines={lines} />
+            <RhymedLyrics
+              ref={outputRef}
+              lines={lines}
+              revealedWords={reveal.revealed ?? undefined}
+            />
           ) : (
             <p className="notice">Loading the rhyming dictionary...</p>
           )}
@@ -124,7 +142,7 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
               <button
                 className="result"
                 onClick={() =>
-                  setSelection({
+                  choose({
                     title: `${song.track} by ${song.artist}`,
                     lyrics: song.lyrics,
                   })

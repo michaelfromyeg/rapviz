@@ -63,3 +63,31 @@ test("the space between words of one rhyming phrase is highlighted too", () => {
     screen.getByText("pack").getAttribute("style"),
   );
 });
+
+test("while streaming, words past the revealed count wait for their highlight", () => {
+  render(
+    <RhymedLyrics
+      lines={[
+        [{ text: "cat", rhyme: "AE:stop" }],
+        [{ text: "hat", rhyme: "AE:stop" }],
+      ]}
+      revealedWords={1}
+    />,
+  );
+
+  expect(screen.getByText("hat").style.backgroundColor).toBe("");
+});
+
+test("while streaming, revealed words keep the color they'll have at the end", () => {
+  render(
+    <RhymedLyrics
+      lines={[
+        [{ text: "cat", rhyme: "AE:stop" }],
+        [{ text: "hat", rhyme: "AE:stop" }],
+      ]}
+      revealedWords={1}
+    />,
+  );
+
+  expect(screen.getByText("cat").style.backgroundColor).not.toBe("");
+});

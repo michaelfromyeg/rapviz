@@ -97,6 +97,11 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
   const activeLine = timedLines
     ? activeLineAt(timedLines, progressMs)
     : undefined;
+  // With synced lyrics, rhymes light up as each line is sung.
+  const revealedWords =
+    activeLine === undefined
+      ? undefined
+      : lines.slice(0, activeLine + 1).flat().length;
 
   const handleLogout = () => {
     logout();
@@ -147,6 +152,7 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
               ref={outputRef}
               lines={lines}
               activeLine={activeLine}
+              revealedWords={revealedWords}
             />
           )}
         </div>
