@@ -3,10 +3,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { activeLineAt, parseLrc } from "../lyrics/lrc";
 import { findSong, type Song } from "../lyrics/lrclib";
 import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
+import useRhymeEdits from "../rhymes/useRhymeEdits";
 import { getAccessToken, logout } from "../spotify/auth";
 import { getDisplayName } from "../spotify/player";
 import useNowPlaying from "../spotify/useNowPlaying";
 import CopyButton from "./CopyButton";
+import EditBar, { EditRhymesButton } from "./EditBar";
 import Player from "./Player";
 import RhymedLyrics from "./RhymedLyrics";
 import SaveImageButton from "./SaveImageButton";
@@ -98,6 +100,7 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
   const activeLine = timedLines
     ? activeLineAt(timedLines, progressMs)
     : undefined;
+  const editor = useRhymeEdits(lines);
   // With synced lyrics, rhymes light up as each line is sung.
   const revealedWords =
     activeLine === undefined
@@ -149,12 +152,18 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
             </p>
           )}
           {song && analyze && (
-            <RhymedLyrics
-              ref={outputRef}
-              lines={lines}
-              activeLine={activeLine}
-              revealedWords={revealedWords}
-            />
+            <>
+              {editor.editing && <EditBar editor={editor} />}
+              <RhymedLyrics
+                ref={outputRef}
+                lines={editor.lines}
+                colors={editor.colors}
+                activeLine={activeLine}
+                revealedWords={editor.editing ? undefined : revealedWords}
+                onWordClick={editor.editing ? editor.clickWord : undefined}
+                selected={editor.selected}
+              />
+            </>
           )}
         </div>
       </div>
@@ -167,9 +176,11 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
         title={displayName ? `Hi, ${displayName}!` : "Spotify"}
         onBack={onBack}
       >
+        <EditRhymesButton editor={editor} disabled={!song} />
         <CopyButton target={outputRef} disabled={!song} />
         <SaveImageButton
-          lines={lines}
+          lines={editor.lines}
+          colors={editor.colors}
           title={
             nowPlaying
               ? `${nowPlaying.track} by ${nowPlaying.artist}`

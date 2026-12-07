@@ -3,7 +3,9 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 import { searchSongs, stripTimestamps, type Song } from "../lyrics/lrclib";
 import useReveal from "../hooks/useReveal";
 import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
+import useRhymeEdits from "../rhymes/useRhymeEdits";
 import CopyButton from "./CopyButton";
+import EditBar, { EditRhymesButton } from "./EditBar";
 import PlayButton from "./PlayButton";
 import RhymedLyrics from "./RhymedLyrics";
 import SaveImageButton from "./SaveImageButton";
@@ -36,6 +38,7 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
     () => (analyze && selection?.lyrics ? analyze(selection.lyrics) : []),
     [analyze, selection],
   );
+  const editor = useRhymeEdits(lines);
   const reveal = useReveal(lines.flat().length);
 
   const choose = (next: Selection | null) => {
@@ -75,11 +78,13 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
             playing={reveal.playing}
             onPlay={reveal.play}
             onPause={reveal.pause}
-            disabled={!selection.lyrics || !analyze}
+            disabled={!selection.lyrics || !analyze || editor.editing}
           />
+          <EditRhymesButton editor={editor} disabled={!selection.lyrics} />
           <CopyButton target={outputRef} disabled={!selection.lyrics} />
           <SaveImageButton
-            lines={lines}
+            lines={editor.lines}
+            colors={editor.colors}
             title={selection.title}
             disabled={!selection.lyrics}
           />
@@ -88,11 +93,19 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
           {!selection.lyrics ? (
             <p className="notice">No lyrics for this one.</p>
           ) : analyze ? (
-            <RhymedLyrics
-              ref={outputRef}
-              lines={lines}
-              revealedWords={reveal.revealed ?? undefined}
-            />
+            <>
+              {editor.editing && <EditBar editor={editor} />}
+              <RhymedLyrics
+                ref={outputRef}
+                lines={editor.lines}
+                colors={editor.colors}
+                revealedWords={
+                  editor.editing ? undefined : (reveal.revealed ?? undefined)
+                }
+                onWordClick={editor.editing ? editor.clickWord : undefined}
+                selected={editor.selected}
+              />
+            </>
           ) : (
             <p className="notice">Loading the rhyming dictionary...</p>
           )}

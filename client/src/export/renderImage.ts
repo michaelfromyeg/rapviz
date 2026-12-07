@@ -15,6 +15,7 @@ const FONT = '"Sen Variable", system-ui, sans-serif';
 export const renderLyricsImage = async (
   lines: RhymedLine[],
   title: string,
+  colors: Map<string, string> = assignColors(lines),
 ): Promise<Blob> => {
   await document.fonts.load(`700 ${FONT_SIZE}px ${FONT}`);
 
@@ -59,7 +60,6 @@ export const renderLyricsImage = async (
   context.font = `700 48px ${FONT}`;
   context.fillText(title, PADDING, PADDING + 30, WIDTH - PADDING * 2);
 
-  const colors = assignColors(lines);
   const top = PADDING + headerHeight;
   context.font = `${FONT_SIZE}px ${FONT}`;
 

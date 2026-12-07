@@ -6,6 +6,7 @@ import type { RhymedLine } from "../rhymes/analyze";
 interface SaveImageButtonProps {
   lines: RhymedLine[];
   title: string;
+  colors?: Map<string, string>;
   disabled?: boolean;
 }
 
@@ -21,7 +22,12 @@ const fileName = (title: string) =>
  * Exports the highlighted lyrics as an image: through the share sheet where
  * the browser can share files (phones), as a download everywhere else.
  */
-const SaveImageButton = ({ lines, title, disabled }: SaveImageButtonProps) => {
+const SaveImageButton = ({
+  lines,
+  title,
+  colors,
+  disabled,
+}: SaveImageButtonProps) => {
   const [status, setStatus] = useState<"idle" | "working" | "failed">("idle");
 
   useEffect(() => {
@@ -33,7 +39,7 @@ const SaveImageButton = ({ lines, title, disabled }: SaveImageButtonProps) => {
   const handleSave = async () => {
     setStatus("working");
     try {
-      const blob = await renderLyricsImage(lines, title);
+      const blob = await renderLyricsImage(lines, title, colors);
       const file = new File([blob], fileName(title), { type: "image/png" });
 
       if (navigator.canShare?.({ files: [file] })) {

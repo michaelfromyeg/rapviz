@@ -17,11 +17,15 @@ const PALETTE = [
 
 /**
  * A highlight color per rhyme sound, handed out in order of first appearance
- * so colors stay put as lyrics grow. Shared by the page and image export.
+ * so colors stay put as lyrics grow. Later sources only add colors, so
+ * passing the detected rhymes first keeps hand edits from recoloring them.
+ * Shared by the page and image export.
  */
-export const assignColors = (lines: RhymedLine[]): Map<string, string> => {
+export const assignColors = (
+  ...sources: RhymedLine[][]
+): Map<string, string> => {
   const colors = new Map<string, string>();
-  for (const word of lines.flat()) {
+  for (const word of sources.flat(2)) {
     if (word.rhyme && !colors.has(word.rhyme)) {
       colors.set(word.rhyme, PALETTE[colors.size % PALETTE.length]);
     }

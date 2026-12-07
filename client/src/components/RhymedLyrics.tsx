@@ -3,11 +3,13 @@ import {
   Fragment,
   useEffect,
   useRef,
+  type KeyboardEvent,
   type ReactElement,
 } from "react";
 
 import type { RhymedLine } from "../rhymes/analyze";
 import { assignColors } from "../rhymes/colors";
+import type { WordRef } from "../rhymes/edits";
 
 interface RhymedLyricsProps {
   lines: RhymedLine[];
@@ -18,11 +20,27 @@ interface RhymedLyricsProps {
    * show their highlight; the rest wait their turn. Undefined shows all.
    */
   revealedWords?: number;
+  /** Makes words clickable, for fixing rhymes by hand. */
+  onWordClick?: (word: WordRef) => void;
+  /** The word picked while fixing rhymes, outlined. */
+  selected?: WordRef | null;
+  /** Colors per rhyme; defaults to first-appearance order in `lines`. */
+  colors?: Map<string, string>;
 }
 
 /** Lyrics with each rhyme sound highlighted in its own color. */
 const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
-  ({ lines, activeLine, revealedWords }, ref): ReactElement => {
+  (
+    {
+      lines,
+      activeLine,
+      revealedWords,
+      onWordClick,
+      selected,
+      colors: colorsProp,
+    },
+    ref,
+  ): ReactElement => {
     const activeRef = useRef<HTMLParagraphElement>(null);
 
     useEffect(() => {
@@ -32,7 +50,7 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
       });
     }, [activeLine]);
 
-    const colors = assignColors(lines);
+    const colors = colorsProp ?? assignColors(lines);
 
     const lineStarts: number[] = [];
     let wordCount = 0;
@@ -76,6 +94,10 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
                   rhyme && "word--rhyme",
                   joinsPrev && "word--joins-prev",
                   joinsNext && "word--joins-next",
+                  onWordClick && "word--editable",
+                  selected?.line === li &&
+                    selected.word === wi &&
+                    "word--selected",
                 ]
                   .filter(Boolean)
                   .join(" ");
@@ -83,6 +105,19 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
                   <Fragment key={wi}>
                     <span
                       className={className}
+                      {...(onWordClick && {
+                        role: "button",
+                        tabIndex: 0,
+                        "aria-pressed":
+                          selected?.line === li && selected.word === wi,
+                        onClick: () => onWordClick({ line: li, word: wi }),
+                        onKeyDown: (event: KeyboardEvent) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onWordClick({ line: li, word: wi });
+                          }
+                        },
+                      })}
                       style={color ? { backgroundColor: color } : undefined}
                     >
                       {word.text}
