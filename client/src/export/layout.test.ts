@@ -106,3 +106,14 @@ test("a wider word gap spaces words further apart", () => {
 
   expect(layout.words[1].x).toBe(62);
 });
+
+test("each placed word knows which lyric line it came from", () => {
+  const layout = layoutLyrics(
+    [[{ text: "one", rhyme: null }], [], [{ text: "two", rhyme: null }]],
+    measure,
+    500,
+    60,
+  );
+
+  expect(layout.words.map((word) => word.line)).toEqual([0, 2]);
+});

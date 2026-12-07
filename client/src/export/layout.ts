@@ -2,6 +2,8 @@ import type { RhymedLine } from "../rhymes/analyze";
 
 export interface PlacedWord {
   text: string;
+  /** Which lyric line the word is from. */
+  line: number;
   rhyme: string | null;
   x: number;
   y: number;
@@ -30,7 +32,7 @@ export const layoutLyrics = (
   const words: PlacedWord[] = [];
   let y = 0;
 
-  for (const line of lines) {
+  lines.forEach((line, lineIndex) => {
     let x = 0;
     line.forEach((word) => {
       const width = measure(word.text);
@@ -43,6 +45,7 @@ export const layoutLyrics = (
         previous.joinsNext = !!word.rhyme && previous.rhyme === word.rhyme;
       }
       words.push({
+        line: lineIndex,
         text: word.text,
         rhyme: word.rhyme,
         x,
@@ -53,7 +56,7 @@ export const layoutLyrics = (
       x += width + wordGap;
     });
     y += lineHeight;
-  }
+  });
 
   return { words, height: y };
 };

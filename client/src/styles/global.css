@@ -327,9 +327,30 @@ a {
 }
 
 .output-line {
+  position: relative;
   min-height: 2em;
+  padding-left: 1.75rem;
   line-height: 2;
   transition: opacity 0.2s;
+}
+
+/* End-rhyme scheme letter (A, B, X...) in a gutter left of each line. */
+.output-line[data-scheme]::before {
+  content: attr(data-scheme);
+  position: absolute;
+  left: 0;
+  width: 1.25rem;
+  font-size: 0.75em;
+  /* Same line box as the lyrics: 2 lines of text at 1 / 0.75 the size. */
+  line-height: calc(2 / 0.75);
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+}
+
+.output-line[data-scheme="X"]::before {
+  color: var(--text-muted);
+  font-weight: 400;
 }
 
 .word--rhyme {

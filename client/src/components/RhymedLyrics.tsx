@@ -10,6 +10,7 @@ import {
 import type { RhymedLine } from "../rhymes/analyze";
 import { assignColors } from "../rhymes/colors";
 import type { WordRef } from "../rhymes/edits";
+import { endRhymeScheme } from "../rhymes/scheme";
 
 interface RhymedLyricsProps {
   lines: RhymedLine[];
@@ -52,6 +53,8 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
 
     const colors = colorsProp ?? assignColors(lines);
 
+    const scheme = endRhymeScheme(lines);
+
     const lineStarts: number[] = [];
     let wordCount = 0;
     for (const line of lines) {
@@ -76,6 +79,13 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
                 li === activeLine
                   ? "output-line output-line--active"
                   : "output-line"
+              }
+              // Drawn by CSS so the letters stay out of copied lyrics.
+              data-scheme={
+                revealedWords === undefined ||
+                lineStart + line.length <= revealedWords
+                  ? (scheme[li] ?? undefined)
+                  : undefined
               }
             >
               {line.map((word, wi) => {
