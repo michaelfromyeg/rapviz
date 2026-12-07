@@ -7,21 +7,7 @@ import {
 } from "react";
 
 import type { RhymedLine } from "../rhymes/analyze";
-
-const COLORS = [
-  "#ffe066",
-  "#8ce99a",
-  "#74c0fc",
-  "#e599f7",
-  "#ffa8a8",
-  "#63e6be",
-  "#ffc078",
-  "#b197fc",
-  "#c0eb75",
-  "#99e9f2",
-  "#faa2c1",
-  "#dee2e6",
-];
+import { assignColors } from "../rhymes/colors";
 
 interface RhymedLyricsProps {
   lines: RhymedLine[];
@@ -46,13 +32,7 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
       });
     }, [activeLine]);
 
-    // Colors go out in order of first appearance so they stay put as you type.
-    const colors = new Map<string, string>();
-    for (const word of lines.flat()) {
-      if (word.rhyme && !colors.has(word.rhyme)) {
-        colors.set(word.rhyme, COLORS[colors.size % COLORS.length]);
-      }
-    }
+    const colors = assignColors(lines);
 
     const lineStarts: number[] = [];
     let wordCount = 0;

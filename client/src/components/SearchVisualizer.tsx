@@ -6,6 +6,7 @@ import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
 import CopyButton from "./CopyButton";
 import PlayButton from "./PlayButton";
 import RhymedLyrics from "./RhymedLyrics";
+import SaveImageButton from "./SaveImageButton";
 import Toolbar from "./Toolbar";
 
 interface SearchVisualizerProps {
@@ -77,6 +78,11 @@ const SearchVisualizer = ({ onBack }: SearchVisualizerProps) => {
             disabled={!selection.lyrics || !analyze}
           />
           <CopyButton target={outputRef} disabled={!selection.lyrics} />
+          <SaveImageButton
+            lines={lines}
+            title={selection.title}
+            disabled={!selection.lyrics}
+          />
         </Toolbar>
         <div className="panel">
           {!selection.lyrics ? (

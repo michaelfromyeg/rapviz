@@ -9,6 +9,7 @@ import useNowPlaying from "../spotify/useNowPlaying";
 import CopyButton from "./CopyButton";
 import Player from "./Player";
 import RhymedLyrics from "./RhymedLyrics";
+import SaveImageButton from "./SaveImageButton";
 import Toolbar from "./Toolbar";
 
 interface SpotifyVisualizerProps {
@@ -167,6 +168,15 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
         onBack={onBack}
       >
         <CopyButton target={outputRef} disabled={!song} />
+        <SaveImageButton
+          lines={lines}
+          title={
+            nowPlaying
+              ? `${nowPlaying.track} by ${nowPlaying.artist}`
+              : "rapviz"
+          }
+          disabled={!song}
+        />
         <button className="btn btn--ghost" onClick={handleLogout}>
           Log out
         </button>

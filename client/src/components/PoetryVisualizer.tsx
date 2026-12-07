@@ -5,6 +5,7 @@ import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
 import CopyButton from "./CopyButton";
 import PlayButton from "./PlayButton";
 import RhymedLyrics from "./RhymedLyrics";
+import SaveImageButton from "./SaveImageButton";
 import Toolbar from "./Toolbar";
 
 // Original bars, written for this demo.
@@ -46,6 +47,7 @@ const PoetryVisualizer = ({ onBack }: PoetryVisualizerProps) => {
           disabled={!lyrics || !analyze}
         />
         <CopyButton target={outputRef} disabled={!lyrics} />
+        <SaveImageButton lines={lines} title="My bars" disabled={!lyrics} />
       </Toolbar>
       <div className="freestyle">
         <div className="panel">
