@@ -8,6 +8,7 @@ import SpotifyVisualizer from "./components/SpotifyVisualizer";
 import Welcome from "./components/Welcome";
 import { buildLoginUrl, completeLogin, isLoggedIn } from "./spotify/auth";
 
+import "@fontsource-variable/sen";
 import "./styles/global.css";
 
 export type Mode = "welcome" | "freestyle" | "search" | "spotify";
@@ -41,7 +42,7 @@ const App = () => {
 
   return (
     <div className="app">
-      <Header />
+      <Header onHome={goBack} />
       {mode === "welcome" && (
         <Welcome
           onSpotify={handleSpotify}

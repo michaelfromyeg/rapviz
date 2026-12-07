@@ -1,15 +1,11 @@
-const Footer = () => {
-  const year = new Date().getFullYear();
-
-  return (
-    <div className="footer">
-      <p className="footer-text">
-        Lyrics from <a href="https://lrclib.net">LRCLIB</a>. Pronunciations from
-        the CMU Pronouncing Dictionary.
-      </p>
-      <p className="footer-text">&copy; {year} RapViz</p>
-    </div>
-  );
-};
+const Footer = () => (
+  <footer className="footer">
+    Lyrics from <a href="https://lrclib.net">LRCLIB</a>. Pronunciations from the{" "}
+    <a href="http://www.speech.cs.cmu.edu/cgi-bin/cmudict">
+      CMU Pronouncing Dictionary
+    </a>
+    . <a href="https://github.com/michaelfromyeg/rapviz">Source</a>.
+  </footer>
+);
 
 export default Footer;

@@ -1,5 +1,4 @@
 import type { NowPlaying } from "../spotify/player";
-import "../styles/Player.css";
 
 interface PlayerProps {
   nowPlaying: NowPlaying;

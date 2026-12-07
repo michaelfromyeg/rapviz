@@ -5,9 +5,10 @@ import { findSong, type Song } from "../lyrics/lrclib";
 import useRhymeAnalyzer from "../rhymes/useRhymeAnalyzer";
 import { logout } from "../spotify/auth";
 import useNowPlaying from "../spotify/useNowPlaying";
-import { copyRichText } from "../util/copyRichText";
+import CopyButton from "./CopyButton";
 import Player from "./Player";
 import RhymedLyrics from "./RhymedLyrics";
+import Toolbar from "./Toolbar";
 
 interface SpotifyVisualizerProps {
   onBack: () => void;
@@ -88,20 +89,20 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
 
   let body;
   if (state.status === "loading") {
-    body = <p className="message">Connecting to Spotify...</p>;
+    body = <p className="notice">Connecting to Spotify...</p>;
   } else if (state.status === "loggedOut") {
     body = (
-      <p className="message">Your Spotify session expired. Log in again.</p>
+      <p className="notice">Your Spotify session expired. Log in again.</p>
     );
   } else if (state.status === "error") {
     body = (
-      <p className="message" role="alert">
+      <p className="notice notice--error" role="alert">
         {state.message}
       </p>
     );
   } else if (!nowPlaying) {
     body = (
-      <p className="message">
+      <p className="notice">
         Nothing playing. Start a song on Spotify and it'll show up here.
       </p>
     );
@@ -109,44 +110,40 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
     body = (
       <div className="spotify">
         <Player nowPlaying={nowPlaying} progressMs={progressMs} />
-        {lyricsState.status === "loading" && (
-          <p className="message">Finding lyrics...</p>
-        )}
-        {lyricsState.status === "missing" && (
-          <p className="message">No lyrics found for this song.</p>
-        )}
-        {lyricsState.status === "error" && (
-          <p className="message" role="alert">
-            Couldn't reach the lyrics service.
-          </p>
-        )}
-        {song && analyze && (
-          <RhymedLyrics ref={outputRef} lines={lines} activeLine={activeLine} />
-        )}
+        <div className="panel">
+          {lyricsState.status === "loading" && (
+            <p className="notice">Finding lyrics...</p>
+          )}
+          {lyricsState.status === "missing" && (
+            <p className="notice">No lyrics found for this song.</p>
+          )}
+          {lyricsState.status === "error" && (
+            <p className="notice notice--error" role="alert">
+              Couldn't reach the lyrics service.
+            </p>
+          )}
+          {song && analyze && (
+            <RhymedLyrics
+              ref={outputRef}
+              lines={lines}
+              activeLine={activeLine}
+            />
+          )}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="visualizer">
-      <h3>Go listen to something!</h3>
-      <div className="actions">
-        <button className="btn" onClick={onBack}>
-          BACK
+    <main className="screen">
+      <Toolbar title="Spotify" onBack={onBack}>
+        <CopyButton target={outputRef} disabled={!song} />
+        <button className="btn btn--ghost" onClick={handleLogout}>
+          Log out
         </button>
-        <button
-          className="btn"
-          onClick={() => outputRef.current && copyRichText(outputRef.current)}
-          disabled={!song}
-        >
-          COPY
-        </button>
-        <button className="btn" onClick={handleLogout}>
-          LOG OUT
-        </button>
-      </div>
+      </Toolbar>
       {body}
-    </div>
+    </main>
   );
 };
 

@@ -25,3 +25,15 @@ test("leaves words without a rhyme unhighlighted", async () => {
 
   expect((await screen.findByText("nice")).style.backgroundColor).toBe("");
 });
+
+test("the example button fills in bars to try", async () => {
+  render(<PoetryVisualizer onBack={() => {}} />);
+
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Try an example" }),
+  );
+
+  expect(
+    (screen.getByLabelText("Lyrics") as HTMLTextAreaElement).value,
+  ).toMatch(/^Money in the bank/);
+});
