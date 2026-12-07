@@ -3,35 +3,44 @@ import {
   Fragment,
   useEffect,
   useRef,
+  type KeyboardEvent,
   type ReactElement,
 } from "react";
 
 import type { RhymedLine } from "../rhymes/analyze";
-
-const COLORS = [
-  "#ffe066",
-  "#8ce99a",
-  "#74c0fc",
-  "#e599f7",
-  "#ffa8a8",
-  "#63e6be",
-  "#ffc078",
-  "#b197fc",
-  "#c0eb75",
-  "#99e9f2",
-  "#faa2c1",
-  "#dee2e6",
-];
+import { assignColors } from "../rhymes/colors";
+import type { WordRef } from "../rhymes/edits";
 
 interface RhymedLyricsProps {
   lines: RhymedLine[];
   /** Index of the line being sung, for synced lyrics; kept scrolled into view. */
   activeLine?: number;
+  /**
+   * When streaming, only this many words (counted through the whole song)
+   * show their highlight; the rest wait their turn. Undefined shows all.
+   */
+  revealedWords?: number;
+  /** Makes words clickable, for fixing rhymes by hand. */
+  onWordClick?: (word: WordRef) => void;
+  /** The word picked while fixing rhymes, outlined. */
+  selected?: WordRef | null;
+  /** Colors per rhyme; defaults to first-appearance order in `lines`. */
+  colors?: Map<string, string>;
 }
 
 /** Lyrics with each rhyme sound highlighted in its own color. */
 const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
-  ({ lines, activeLine }, ref): ReactElement => {
+  (
+    {
+      lines,
+      activeLine,
+      revealedWords,
+      onWordClick,
+      selected,
+      colors: colorsProp,
+    },
+    ref,
+  ): ReactElement => {
     const activeRef = useRef<HTMLParagraphElement>(null);
 
     useEffect(() => {
@@ -41,12 +50,13 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
       });
     }, [activeLine]);
 
-    // Colors go out in order of first appearance so they stay put as you type.
-    const colors = new Map<string, string>();
-    for (const word of lines.flat()) {
-      if (word.rhyme && !colors.has(word.rhyme)) {
-        colors.set(word.rhyme, COLORS[colors.size % COLORS.length]);
-      }
+    const colors = colorsProp ?? assignColors(lines);
+
+    const lineStarts: number[] = [];
+    let wordCount = 0;
+    for (const line of lines) {
+      lineStarts.push(wordCount);
+      wordCount += line.length;
     }
 
     return (
@@ -56,54 +66,78 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
           activeLine === undefined ? "output" : "output output--synced"
         }
       >
-        {lines.map((line, li) => (
-          <p
-            key={li}
-            ref={li === activeLine ? activeRef : undefined}
-            className={
-              li === activeLine
-                ? "output-line output-line--active"
-                : "output-line"
-            }
-          >
-            {line.map((word, wi) => {
-              const color = word.rhyme ? colors.get(word.rhyme) : undefined;
-              // Adjacent words that rhyme as one phrase share one highlight.
-              const joinsNext =
-                !!word.rhyme && line[wi + 1]?.rhyme === word.rhyme;
-              const joinsPrev =
-                !!word.rhyme && line[wi - 1]?.rhyme === word.rhyme;
-              const className = [
-                "word",
-                word.rhyme && "word--rhyme",
-                joinsPrev && "word--joins-prev",
-                joinsNext && "word--joins-next",
-              ]
-                .filter(Boolean)
-                .join(" ");
-              return (
-                <Fragment key={wi}>
-                  <span
-                    className={className}
-                    style={color ? { backgroundColor: color } : undefined}
-                  >
-                    {word.text}
-                  </span>
-                  {joinsNext ? (
+        {lines.map((line, li) => {
+          const lineStart = lineStarts[li];
+          return (
+            <p
+              key={li}
+              ref={li === activeLine ? activeRef : undefined}
+              className={
+                li === activeLine
+                  ? "output-line output-line--active"
+                  : "output-line"
+              }
+            >
+              {line.map((word, wi) => {
+                const rhymeAt = (index: number) =>
+                  revealedWords === undefined ||
+                  lineStart + index < revealedWords
+                    ? (line[index]?.rhyme ?? null)
+                    : null;
+                const rhyme = rhymeAt(wi);
+                const color = rhyme ? colors.get(rhyme) : undefined;
+                // Adjacent words that rhyme as one phrase share one highlight.
+                const joinsNext = !!rhyme && rhymeAt(wi + 1) === rhyme;
+                const joinsPrev = !!rhyme && rhymeAt(wi - 1) === rhyme;
+                const className = [
+                  "word",
+                  rhyme && "word--rhyme",
+                  joinsPrev && "word--joins-prev",
+                  joinsNext && "word--joins-next",
+                  onWordClick && "word--editable",
+                  selected?.line === li &&
+                    selected.word === wi &&
+                    "word--selected",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
+                return (
+                  <Fragment key={wi}>
                     <span
-                      className="word-gap"
-                      style={{ backgroundColor: color }}
+                      className={className}
+                      {...(onWordClick && {
+                        role: "button",
+                        tabIndex: 0,
+                        "aria-pressed":
+                          selected?.line === li && selected.word === wi,
+                        onClick: () => onWordClick({ line: li, word: wi }),
+                        onKeyDown: (event: KeyboardEvent) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onWordClick({ line: li, word: wi });
+                          }
+                        },
+                      })}
+                      style={color ? { backgroundColor: color } : undefined}
                     >
-                      {" "}
+                      {word.text}
                     </span>
-                  ) : (
-                    " "
-                  )}
-                </Fragment>
-              );
-            })}
-          </p>
-        ))}
+                    {joinsNext ? (
+                      <span
+                        className="word-gap"
+                        style={{ backgroundColor: color }}
+                      >
+                        {" "}
+                      </span>
+                    ) : (
+                      " "
+                    )}
+                  </Fragment>
+                );
+              })}
+            </p>
+          );
+        })}
       </div>
     );
   },

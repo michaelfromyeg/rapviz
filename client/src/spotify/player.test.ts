@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 
-import { getNowPlaying } from "./player";
+import { getDisplayName, getNowPlaying } from "./player";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -27,6 +27,7 @@ test("maps the playing track", async () => {
       duration_ms: 120000,
       artists: [{ name: "First" }, { name: "Second" }],
       album: { name: "Pets", images: [{ url: "https://img/cover.jpg" }] },
+      external_urls: { spotify: "https://open.spotify.com/track/abc" },
     },
   });
 
@@ -39,6 +40,7 @@ test("maps the playing track", async () => {
     durationMs: 120000,
     progressMs: 4200,
     isPlaying: true,
+    url: "https://open.spotify.com/track/abc",
   });
 });
 
@@ -64,4 +66,16 @@ test("reports a failed request", async () => {
   await expect(getNowPlaying("token")).rejects.toThrow(
     "Spotify request failed (401)",
   );
+});
+
+test("getDisplayName returns the user's display name", async () => {
+  respond(200, { id: "u1", display_name: "Mic" });
+
+  expect(await getDisplayName("token")).toBe("Mic");
+});
+
+test("getDisplayName returns null when the user hasn't set one", async () => {
+  respond(200, { id: "u1", display_name: null });
+
+  expect(await getDisplayName("token")).toBeNull();
 });
