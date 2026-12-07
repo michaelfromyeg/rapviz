@@ -1,31 +1,28 @@
-import { ReactElement } from "react";
-import { authEndpoint, clientId, redirectUri, scopes } from "../config";
-
 interface WelcomeProps {
-  onPoetry: () => void;
+  onSpotify: () => void;
+  onFreestyle: () => void;
   onSearch: () => void;
+  error: string | null;
 }
 
-const Welcome = ({ onPoetry, onSearch }: WelcomeProps): ReactElement => {
-  return (
-    <div className="welcome">
-      <h3>Select your source...</h3>
-      <a
-        className="btn btn--loginApp-link"
-        href={`${authEndpoint}?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scopes.join(
-          "%20",
-        )}&response_type=token&show_dialog=true`}
-      >
-        SPOTIFY
-      </a>
-      <button className="btn btn--loginApp-link" onClick={onPoetry}>
-        FREESTYLE
-      </button>
-      <button className="btn btn--loginApp-link" onClick={onSearch}>
-        SEARCH
-      </button>
-    </div>
-  );
-};
+const Welcome = ({ onSpotify, onFreestyle, onSearch, error }: WelcomeProps) => (
+  <div className="welcome">
+    <h3>Select your source...</h3>
+    {error && (
+      <p className="message" role="alert">
+        {error}
+      </p>
+    )}
+    <button className="btn" onClick={onSpotify}>
+      SPOTIFY
+    </button>
+    <button className="btn" onClick={onFreestyle}>
+      FREESTYLE
+    </button>
+    <button className="btn" onClick={onSearch}>
+      SEARCH
+    </button>
+  </div>
+);
 
 export default Welcome;

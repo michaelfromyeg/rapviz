@@ -1,159 +1,58 @@
-import { ReactElement, useCallback, useEffect, useState } from "react";
-
-import { findSong } from "./lyrics/lrclib";
-import hash from "./util/hash";
+import { useEffect, useState } from "react";
 
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import PoetryVisualizer from "./components/PoetryVisualizer";
-import RhymeVisualizer from "./components/RhymeVisualizer";
-import Welcome from "./components/Welcome";
-
 import SearchVisualizer from "./components/SearchVisualizer";
+import SpotifyVisualizer from "./components/SpotifyVisualizer";
+import Welcome from "./components/Welcome";
+import { buildLoginUrl, completeLogin, isLoggedIn } from "./spotify/auth";
+
 import "./styles/global.css";
 
-const App = (): ReactElement => {
-  const [token, setToken] = useState<string | null>(null);
-  const [item, setItem] = useState({
-    album: {
-      images: [{ url: "" }],
-    },
-    name: "",
-    artists: [{ name: "" }],
-    duration_ms: 0,
-  });
-  const [isPlaying, setIsPlaying] = useState("Paused");
-  const [progressMs, setProgressMs] = useState(0);
-  const [lyrics, setLyrics] = useState("");
+export type Mode = "welcome" | "freestyle" | "search" | "spotify";
 
-  const pingSpotify = useCallback(() => {
-    console.log("Pinging Spotify...");
+const App = () => {
+  const [mode, setMode] = useState<Mode>("welcome");
+  const [loginError, setLoginError] = useState<string | null>(null);
 
-    // Set token
-    const _token = hash.access_token;
-
-    if (_token) {
-      // Set token
-      console.log(`Setting token to ${_token}...`);
-
-      setToken(_token);
-    }
+  // Spotify sends the user back here with ?code=... after they log in.
+  useEffect(() => {
+    completeLogin()
+      .then((loggedIn) => loggedIn && setMode("spotify"))
+      .catch((error: Error) => setLoginError(error.message));
   }, []);
 
-  useEffect(() => {
-    pingSpotify();
-  }, [pingSpotify]);
-
-  setInterval(() => {
-    pingSpotify();
-  }, 30_000);
-
-  /**
-   * Get the user's currently playing song via the Spotify WebSDK.
-   */
-  const getCurrentlyPlayingSong = useCallback(async (token: string) => {
-    if (!token) {
-      console.warn("No token found");
-      return;
+  const handleSpotify = async () => {
+    if (isLoggedIn()) {
+      setMode("spotify");
+    } else if (!window.isSecureContext) {
+      // PKCE hashing needs crypto.subtle, which browsers only offer over HTTPS
+      // or on localhost.
+      setLoginError(
+        "Spotify login needs HTTPS (or 127.0.0.1 when developing).",
+      );
+    } else {
+      window.location.assign(await buildLoginUrl());
     }
-
-    if (token === "poetry" || token === "search") {
-      console.warn(`Called getCurrentlyPlayingSong in ${token} mode`);
-      return;
-    }
-
-    console.log("Fetching currently playing song from Spotify...");
-    try {
-      const response = await fetch("https://api.spotify.com/v1/me/player", {
-        method: "GET",
-        headers: {
-          Authorization: "Bearer " + token,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(response.statusText);
-      }
-
-      if (response.status === 404) {
-        throw new Error("Could not find lyrics!");
-      }
-
-      if (response.status === 204) {
-        console.warn("No song currently playing");
-        return;
-      }
-
-      const data = await response.json();
-      console.log({ data });
-
-      setItem(data?.item);
-      setIsPlaying(data?.is_playing);
-      setProgressMs(data?.progress_ms);
-    } catch (error) {
-      console.error(error);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (token && token !== "poetry" && token !== "search") {
-      getCurrentlyPlayingSong(token);
-    }
-  }, [token, getCurrentlyPlayingSong]);
-
-  useEffect(() => {
-    const getLyrics = async () => {
-      // Guard for no song playing or missing data to find lyrics
-      if (!item || !item.artists || !item.artists[0] || !item.name) {
-        console.warn(
-          "No song playing or missing necessary data to find lyrics",
-        );
-        return;
-      }
-
-      try {
-        const song = await findSong({
-          artist: item.artists[0].name,
-          track: item.name,
-          durationSec: item.duration_ms / 1000,
-        });
-        setLyrics(song?.lyrics ?? "");
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    getLyrics();
-  }, [item]);
-
-  const onPoetry = (): void => {
-    setToken("poetry");
   };
 
-  const onSearch = (): void => {
-    setToken("search");
-  };
-
-  const onBack = () => {
-    setToken(null);
-  };
+  const goBack = () => setMode("welcome");
 
   return (
     <div className="app">
       <Header />
-      {!token && <Welcome onPoetry={onPoetry} onSearch={onSearch} />}
-      {/* TODO(michaelfromyeg): rename; add song search (without Spotify) */}
-      {token && token === "poetry" && <PoetryVisualizer onBack={onBack} />}
-      {token && token === "search" && <SearchVisualizer onBack={onBack} />}
-      {token && token !== "poetry" && token !== "search" && (
-        <RhymeVisualizer
-          item={item}
-          isPlaying={isPlaying}
-          progressMs={progressMs}
-          onBack={onBack}
-          lyrics={lyrics}
+      {mode === "welcome" && (
+        <Welcome
+          onSpotify={handleSpotify}
+          onFreestyle={() => setMode("freestyle")}
+          onSearch={() => setMode("search")}
+          error={loginError}
         />
       )}
+      {mode === "freestyle" && <PoetryVisualizer onBack={goBack} />}
+      {mode === "search" && <SearchVisualizer onBack={goBack} />}
+      {mode === "spotify" && <SpotifyVisualizer onBack={goBack} />}
       <Footer />
     </div>
   );

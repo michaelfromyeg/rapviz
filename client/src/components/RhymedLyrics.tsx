@@ -1,4 +1,10 @@
-import { forwardRef, Fragment, type ReactElement } from "react";
+import {
+  forwardRef,
+  Fragment,
+  useEffect,
+  useRef,
+  type ReactElement,
+} from "react";
 
 import type { RhymedLine } from "../rhymes/analyze";
 
@@ -19,11 +25,22 @@ const COLORS = [
 
 interface RhymedLyricsProps {
   lines: RhymedLine[];
+  /** Index of the line being sung, for synced lyrics; kept scrolled into view. */
+  activeLine?: number;
 }
 
 /** Lyrics with each rhyme sound highlighted in its own color. */
 const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
-  ({ lines }, ref): ReactElement => {
+  ({ lines, activeLine }, ref): ReactElement => {
+    const activeRef = useRef<HTMLParagraphElement>(null);
+
+    useEffect(() => {
+      activeRef.current?.scrollIntoView?.({
+        block: "center",
+        behavior: "smooth",
+      });
+    }, [activeLine]);
+
     // Colors go out in order of first appearance so they stay put as you type.
     const colors = new Map<string, string>();
     for (const word of lines.flat()) {
@@ -35,7 +52,15 @@ const RhymedLyrics = forwardRef<HTMLDivElement, RhymedLyricsProps>(
     return (
       <div ref={ref} className="output">
         {lines.map((line, li) => (
-          <p key={li} className="output-line">
+          <p
+            key={li}
+            ref={li === activeLine ? activeRef : undefined}
+            className={
+              li === activeLine
+                ? "output-line output-line--active"
+                : "output-line"
+            }
+          >
             {line.map((word, wi) => (
               <Fragment key={wi}>
                 <span

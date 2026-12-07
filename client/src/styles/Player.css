@@ -1,35 +1,27 @@
-/** Now Playing **/
-
-.now-playing__name {
-  font-size: 1.5em;
-  margin-bottom: 0.2em;
-}
-
-.now-playing__artist {
-  margin-bottom: 1em;
-}
-
-.now-playing__status {
-  margin-bottom: 1em;
+.now-playing {
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  flex-shrink: 0;
+  margin: 25px 25px 0 0;
 }
 
 .now-playing__img {
-  float: left;
-  margin-right: 10px;
-  text-align: right;
-  width: 85%;
-}
-
-.now-playing__img img {
-  max-width: 80vmin;
   width: 100%;
+  border-radius: 0.5em;
+  margin-bottom: 0.5em;
 }
 
-.now-playing__side {
-  width: 85%;
+.now-playing__name {
+  font-size: 1.2em;
+  margin-bottom: 0.2em;
 }
 
-/** Progress **/
+.now-playing__artist,
+.now-playing__status {
+  font-size: 0.8em;
+  margin-bottom: 0.6em;
+}
 
 .progress {
   border: 1px solid #eee;

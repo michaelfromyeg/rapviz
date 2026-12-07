@@ -348,3 +348,21 @@ input {
 .footer-text a {
   color: inherit;
 }
+
+.output-line--active {
+  font-weight: bold;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+.spotify {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  width: 90%;
+}
+
+.spotify > .output {
+  flex: 1;
+  min-width: 300px;
+}
