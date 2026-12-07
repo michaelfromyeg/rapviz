@@ -1,22 +1,13 @@
 import { expect, test } from "vitest";
 
 import { layoutLyrics } from "./layout";
+import { word } from "../rhymes/testing";
 
 // Every character is 10 wide, so positions are easy to read.
 const measure = (text: string) => text.length * 10;
 
 test("places words left to right with a space between them", () => {
-  const layout = layoutLyrics(
-    [
-      [
-        { text: "nice", rhyme: null },
-        { text: "hat", rhyme: null },
-      ],
-    ],
-    measure,
-    500,
-    60,
-  );
+  const layout = layoutLyrics([[word("nice"), word("hat")]], measure, 500, 60);
 
   expect(layout.words.map(({ x, y }) => [x, y])).toEqual([
     [0, 0],
@@ -26,13 +17,7 @@ test("places words left to right with a space between them", () => {
 
 test("wraps a word that would overflow onto the next row", () => {
   const layout = layoutLyrics(
-    [
-      [
-        { text: "look", rhyme: null },
-        { text: "at", rhyme: null },
-        { text: "that", rhyme: null },
-      ],
-    ],
+    [[word("look"), word("at"), word("that")]],
     measure,
     75,
     60,
@@ -43,7 +28,7 @@ test("wraps a word that would overflow onto the next row", () => {
 
 test("each lyric line starts a new row, and blank lines keep their height", () => {
   const layout = layoutLyrics(
-    [[{ text: "one", rhyme: null }], [], [{ text: "two", rhyme: null }]],
+    [[word("one")], [], [word("two")]],
     measure,
     500,
     60,
@@ -55,13 +40,7 @@ test("each lyric line starts a new row, and blank lines keep their height", () =
 
 test("neighbors in the same rhyme on one row join their highlights", () => {
   const layout = layoutLyrics(
-    [
-      [
-        { text: "pack", rhyme: "multi" },
-        { text: "the", rhyme: "multi" },
-        { text: "bread", rhyme: null },
-      ],
-    ],
+    [[word("pack", "multi"), word("the", "multi"), word("bread")]],
     measure,
     500,
     60,
@@ -76,12 +55,7 @@ test("neighbors in the same rhyme on one row join their highlights", () => {
 
 test("a rhyme that wraps across rows doesn't join over the break", () => {
   const layout = layoutLyrics(
-    [
-      [
-        { text: "pack", rhyme: "multi" },
-        { text: "the", rhyme: "multi" },
-      ],
-    ],
+    [[word("pack", "multi"), word("the", "multi")]],
     measure,
     60,
     60,
@@ -92,12 +66,7 @@ test("a rhyme that wraps across rows doesn't join over the break", () => {
 
 test("a wider word gap spaces words further apart", () => {
   const layout = layoutLyrics(
-    [
-      [
-        { text: "nice", rhyme: null },
-        { text: "hat", rhyme: null },
-      ],
-    ],
+    [[word("nice"), word("hat")]],
     measure,
     500,
     60,
@@ -109,7 +78,7 @@ test("a wider word gap spaces words further apart", () => {
 
 test("each placed word knows which lyric line it came from", () => {
   const layout = layoutLyrics(
-    [[{ text: "one", rhyme: null }], [], [{ text: "two", rhyme: null }]],
+    [[word("one")], [], [word("two")]],
     measure,
     500,
     60,

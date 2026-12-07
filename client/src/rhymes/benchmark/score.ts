@@ -12,14 +12,14 @@ export interface ColoredWord {
   line: number;
   /** Gold groups: a word whose syllables have several colors is in each. */
   colors: number[];
-  /** The analyzer's key for the word. */
-  rhyme: string | null;
+  /** The analyzer's keys for the word's syllables, null ones left out. */
+  rhymes: string[];
 }
 
 /**
  * Agreement over every pair of words labeled syllable by syllable, as in
  * breakdown videos: two words are a gold rhyme if they share any color, and
- * a found rhyme if the analyzer gave them the same key. Scoring pairs (not
+ * a found rhyme if the analyzer gave a syllable of each the same key. Scoring pairs (not
  * words) rewards putting words in the right group, not just highlighting
  * them. Only pairs at most `window` lines apart count, because colors are
  * reused across a long song and the analyzer only looks that far.
@@ -37,7 +37,7 @@ export const scoreColorPairs = (
       const b = words[j];
       if (Math.abs(a.line - b.line) > window) continue;
       const gold = a.colors.some((c) => b.colors.includes(c));
-      const found = a.rhyme !== null && a.rhyme === b.rhyme;
+      const found = a.rhymes.some((key) => b.rhymes.includes(key));
       if (gold && found) truePairs++;
       else if (found) falsePairs++;
       else if (gold) missedPairs++;

@@ -2,19 +2,14 @@ import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import RhymedLyrics from "./RhymedLyrics";
+import { word } from "../rhymes/testing";
 
 test("words with the same rhyme share a highlight color", () => {
   render(
     <RhymedLyrics
       lines={[
-        [
-          { text: "cat", rhyme: "AE:stop" },
-          { text: "money", rhyme: "AH.IY:open" },
-        ],
-        [
-          { text: "hat", rhyme: "AE:stop" },
-          { text: "honey", rhyme: "AH.IY:open" },
-        ],
+        [word("cat", "AE:stop"), word("money", "AH.IY:open")],
+        [word("hat", "AE:stop"), word("honey", "AH.IY:open")],
       ]}
     />,
   );
@@ -27,12 +22,7 @@ test("words with the same rhyme share a highlight color", () => {
 test("different rhymes get different colors", () => {
   render(
     <RhymedLyrics
-      lines={[
-        [
-          { text: "cat", rhyme: "AE:stop" },
-          { text: "money", rhyme: "AH.IY:open" },
-        ],
-      ]}
+      lines={[[word("cat", "AE:stop"), word("money", "AH.IY:open")]]}
     />,
   );
 
@@ -42,7 +32,7 @@ test("different rhymes get different colors", () => {
 });
 
 test("words without a rhyme are not highlighted", () => {
-  render(<RhymedLyrics lines={[[{ text: "lonely", rhyme: null }]]} />);
+  render(<RhymedLyrics lines={[[word("lonely")]]} />);
 
   expect(screen.getByText("lonely").style.backgroundColor).toBe("");
 });
@@ -50,12 +40,7 @@ test("words without a rhyme are not highlighted", () => {
 test("the space between words of one rhyming phrase is highlighted too", () => {
   const { container } = render(
     <RhymedLyrics
-      lines={[
-        [
-          { text: "pack", rhyme: "multi:AE.AH.EH" },
-          { text: "the", rhyme: "multi:AE.AH.EH" },
-        ],
-      ]}
+      lines={[[word("pack", "multi:AE.AH.EH"), word("the", "multi:AE.AH.EH")]]}
     />,
   );
 
@@ -67,10 +52,7 @@ test("the space between words of one rhyming phrase is highlighted too", () => {
 test("while streaming, words past the revealed count wait for their highlight", () => {
   render(
     <RhymedLyrics
-      lines={[
-        [{ text: "cat", rhyme: "AE:stop" }],
-        [{ text: "hat", rhyme: "AE:stop" }],
-      ]}
+      lines={[[word("cat", "AE:stop")], [word("hat", "AE:stop")]]}
       revealedWords={1}
     />,
   );
@@ -81,10 +63,7 @@ test("while streaming, words past the revealed count wait for their highlight", 
 test("while streaming, revealed words keep the color they'll have at the end", () => {
   render(
     <RhymedLyrics
-      lines={[
-        [{ text: "cat", rhyme: "AE:stop" }],
-        [{ text: "hat", rhyme: "AE:stop" }],
-      ]}
+      lines={[[word("cat", "AE:stop")], [word("hat", "AE:stop")]]}
       revealedWords={1}
     />,
   );
@@ -95,11 +74,7 @@ test("while streaming, revealed words keep the color they'll have at the end", (
 test("each line is labeled with its end-rhyme scheme letter", () => {
   const { container } = render(
     <RhymedLyrics
-      lines={[
-        [{ text: "cat", rhyme: "AE" }],
-        [{ text: "hat", rhyme: "AE" }],
-        [{ text: "moon", rhyme: null }],
-      ]}
+      lines={[[word("cat", "AE")], [word("hat", "AE")], [word("moon")]]}
     />,
   );
 
@@ -112,9 +87,7 @@ test("each line is labeled with its end-rhyme scheme letter", () => {
 
 test("scheme letters stay out of the text, so copying doesn't pick them up", () => {
   const { container } = render(
-    <RhymedLyrics
-      lines={[[{ text: "cat", rhyme: "AE" }], [{ text: "hat", rhyme: "AE" }]]}
-    />,
+    <RhymedLyrics lines={[[word("cat", "AE")], [word("hat", "AE")]]} />,
   );
 
   expect(container.textContent).toBe("cat hat ");
@@ -123,13 +96,7 @@ test("scheme letters stay out of the text, so copying doesn't pick them up", () 
 test("while streaming, a line's letter waits until the whole line is in", () => {
   const { container } = render(
     <RhymedLyrics
-      lines={[
-        [{ text: "cat", rhyme: "AE" }],
-        [
-          { text: "nice", rhyme: null },
-          { text: "hat", rhyme: "AE" },
-        ],
-      ]}
+      lines={[[word("cat", "AE")], [word("nice"), word("hat", "AE")]]}
       revealedWords={2}
     />,
   );

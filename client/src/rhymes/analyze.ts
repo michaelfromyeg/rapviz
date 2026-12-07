@@ -1,11 +1,29 @@
 import type { Pronouncer } from "./pronounce";
+import { splitSyllables } from "./syllables";
+
+export interface Syllable {
+  /** This syllable's slice of the word's text, punctuation included. */
+  text: string;
+  /**
+   * Syllables with the same key rhyme with each other; null if this one has
+   * no partner nearby. Keys are vowel sounds ("AE" in "nasty" and "that"),
+   * so the same sound gets the same key across the song.
+   */
+  rhyme: string | null;
+}
 
 export interface RhymedWord {
   text: string;
   /**
-   * Words with the same key rhyme with each other; null if the word has no
-   * rhyme partner nearby. Keys are the shared vowel sounds (e.g. "AH.IY" for
-   * "money" / "honey"), so the same sound gets the same key across the song.
+   * The word split into syllables, each rhyming on its own as breakdown
+   * videos color them: "nasty" can rhyme with "that" on "nas" and with
+   * "party" on "ty". A word whose spelling can't be split to match how it's
+   * said is one syllable carrying the word's rhyme.
+   */
+  syllables: Syllable[];
+  /**
+   * The word's rhyme when it's shown whole: the key of its last stressed
+   * rhyming syllable ("money" rhymes on "AH"), else of any, else null.
    */
   rhyme: string | null;
 }
@@ -35,18 +53,16 @@ const FUNCTION_WORDS = new Set(
 );
 
 /**
- * Words that can trail a stressed word inside one rhyme. Rappers tuck object
- * pronouns and "to" onto the word before ("get it", "resent me", "last to");
- * other short words
- * ("in the", "on a") would make everything rhyme with everything.
+ * Pronouns rappers tuck onto the word before at the end of a line ("resent
+ * me", "forget it"): that word still counts as the end of the line.
  */
 const TRAILING_WORDS = new Set(
   "it me you ya him her us them em 'em to".split(" "),
 );
 
 /**
- * Vowels unstressed syllables keep. The rest reduce to a schwa ("@") in
- * speech, so "better" and "said it" both end in "@".
+ * Vowels unstressed syllables keep, and can rhyme on ("-y" in "nasty"). The
+ * rest reduce to a schwa ("@") in speech and never rhyme.
  */
 const FULL_UNSTRESSED_VOWELS = new Set(["IY", "OW", "AY", "EY", "AW", "OY"]);
 
@@ -64,8 +80,6 @@ const WEAK_FORMS = new Set(
 interface Word {
   text: string;
   normalized: string;
-  /** Its vowels said unstressed, for when it trails another word. */
-  reduced: string[];
   /** Canonical vowel per syllable; stressed ones never reduce. */
   vowels: string[];
   stresses: boolean[];
@@ -79,6 +93,19 @@ const normalize = (text: string): string =>
     .replace(/[‘’]/g, "'")
     .replace(/[^a-z']/g, "")
     .replace(/^'+|'+$/g, "");
+
+const isVowel = (phone: string) => /\d$/.test(phone);
+
+/**
+ * Whether the vowel at `index` is r-colored: "car" and "cot" don't rhyme.
+ * An R between two vowels ("very") starts the next syllable instead.
+ */
+const closedByR = (phones: string[], index: number) => {
+  const next = phones[index + 1];
+  if (next !== "R") return false;
+  const after = phones[index + 2];
+  return after === undefined || !isVowel(after);
+};
 
 const parseLine = (raw: string, pronounce: Pronouncer): Word[] => {
   const texts = raw.split(/\s+/).filter(Boolean);
@@ -94,118 +121,61 @@ const parseLine = (raw: string, pronounce: Pronouncer): Word[] => {
     const minor = FUNCTION_WORDS.has(normalized) && !isLineEnd;
     const canStress = !WEAK_FORMS.has(normalized) || isLineEnd;
     const vowels: string[] = [];
-    const reduced: string[] = [];
     const stresses: boolean[] = [];
 
-    for (const phone of pronounce(text) ?? []) {
+    const phones = pronounce(text) ?? [];
+    phones.forEach((phone, i) => {
       const stress = phone.match(/(\d)$/)?.[1];
-      if (stress === undefined) continue;
-      const base = phone.slice(0, -1);
+      if (stress === undefined) return;
+      const vowel = phone.slice(0, -1);
+      const base = closedByR(phones, i) ? `${vowel}R` : vowel;
       const stressed = stress !== "0" && canStress;
-      const weak = FULL_UNSTRESSED_VOWELS.has(base) ? base : "@";
+      const weak = FULL_UNSTRESSED_VOWELS.has(vowel) ? base : "@";
       vowels.push(stressed ? base : weak);
-      reduced.push(weak);
       stresses.push(stressed);
-    }
+    });
 
-    return { text, normalized, reduced, vowels, stresses, minor };
+    return { text, normalized, vowels, stresses, minor };
   });
 };
 
-/** A schwa after the rhyme doesn't change it: "flow" / "flows of", "bet" / "better". */
-const dropTrailingSchwas = (vowels: string[]) => {
-  let end = vowels.length;
-  while (end > 1 && vowels[end - 1] === "@") end--;
-  return vowels.slice(0, end);
-};
-
-interface Candidate {
-  key: string;
-  /** Indices of the words in the line that make up this rhyme. */
-  words: number[];
-}
+/** The syllables a word can rhyme on: stressed ones and full vowels. */
+const rhymingSyllables = (word: Word): { syllable: number; key: string }[] =>
+  word.vowels.flatMap((vowel, syllable) =>
+    vowel !== "@" && (word.stresses[syllable] || !word.minor)
+      ? [{ syllable, key: vowel }]
+      : [],
+  );
 
 /**
- * The ways a word can rhyme: on its vowels from any stressed syllable on
- * ("nobody" as "OW.AA.IY" or "AA.IY"), alone or together with a pronoun
- * tucked on after it ("resent me" rhymes like "Bentley").
- */
-const candidatesFor = (line: Word[], index: number): Candidate[] => {
-  const word = line[index];
-  const follower = line[index + 1];
-  const trailing =
-    follower && TRAILING_WORDS.has(follower.normalized)
-      ? follower.reduced
-      : null;
-
-  const candidates: Candidate[] = [];
-  word.stresses.forEach((stressed, start) => {
-    if (!stressed) return;
-    const vowels = dropTrailingSchwas(word.vowels.slice(start));
-    candidates.push({ key: vowels.join("."), words: [index] });
-    if (trailing) {
-      const key = dropTrailingSchwas([...vowels, ...trailing]).join(".");
-      // "make it" says nothing "make" doesn't; only "resent me" adds a sound.
-      if (key !== vowels.join(".")) {
-        candidates.push({ key, words: [index, index + 1] });
-      }
-    }
-  });
-  return candidates;
-};
-
-/**
- * Marks the words in some lyrics that rhyme with a nearby word: words that
- * share their vowel sounds from the last stress on, alone or together with
- * the unstressed words that follow them.
+ * Marks the syllables in some lyrics that rhyme with a syllable of a nearby
+ * word: the same vowel sound, within a few lines.
  */
 export const analyzeRhymes = (
   lyrics: string,
   pronounce: Pronouncer,
 ): RhymedLine[] => {
   const lines = lyrics.split("\n").map((raw) => parseLine(raw, pronounce));
-  const best: ({ key: string; strength: number } | null)[][] = lines.map(
-    (line) => line.map(() => null),
+  const keys = lines.map((line) =>
+    line.map((word) => word.vowels.map((): string | null => null)),
   );
-  const candidates = lines.map((line) =>
-    line.map((_, index) => candidatesFor(line, index)),
-  );
-
-  const offer = (line: number, words: number[], key: string) => {
-    const strength = key.split(".").length;
-    for (const index of words) {
-      const current = best[line][index];
-      if (!current || strength > current.strength) {
-        best[line][index] = { key, strength };
-      }
-    }
-  };
-
-  const phrase = (line: Word[], words: number[]) =>
-    words.map((index) => line[index].normalized).join(" ");
+  const candidates = lines.map((line) => line.map(rhymingSyllables));
 
   for (let la = 0; la < lines.length; la++) {
     const lastLine = Math.min(lines.length - 1, la + LINE_WINDOW);
     for (let lb = la; lb <= lastLine; lb++) {
-      lines[la].forEach((_, wa) => {
-        lines[lb].forEach((_, wb) => {
+      lines[la].forEach((wordA, wa) => {
+        lines[lb].forEach((wordB, wb) => {
           if (la === lb && wb <= wa) return;
+          if (wordA.minor && wordB.minor) return;
+          if ((wordA.minor || wordB.minor) && la !== lb) return;
+          // Saying the same word again ("down, down") isn't a rhyme.
+          if (wordA.normalized === wordB.normalized) return;
           for (const a of candidates[la][wa]) {
             for (const b of candidates[lb][wb]) {
               if (a.key !== b.key) continue;
-              const minorA = lines[la][a.words[0]].minor;
-              const minorB = lines[lb][b.words[0]].minor;
-              if (minorA && minorB) continue;
-              if ((minorA || minorB) && la !== lb) continue;
-              if (la === lb && a.words.some((w) => b.words.includes(w))) {
-                continue;
-              }
-              // Saying the same word again ("down, down") isn't a rhyme.
-              if (phrase(lines[la], a.words) === phrase(lines[lb], b.words)) {
-                continue;
-              }
-              offer(la, a.words, a.key);
-              offer(lb, b.words, b.key);
+              keys[la][wa][a.syllable] = a.key;
+              keys[lb][wb][b.syllable] = b.key;
             }
           }
         });
@@ -214,9 +184,18 @@ export const analyzeRhymes = (
   }
 
   return lines.map((line, li) =>
-    line.map((word, wi) => ({
-      text: word.text,
-      rhyme: best[li][wi]?.key ?? null,
-    })),
+    line.map((word, wi) => {
+      const syllableKeys = keys[li][wi];
+      const rhyming = syllableKeys
+        .map((key, i) => ({ key, stressed: word.stresses[i] }))
+        .filter((syllable) => syllable.key !== null);
+      const stressed = rhyming.filter((syllable) => syllable.stressed);
+      const rhyme = (stressed.at(-1) ?? rhyming.at(-1))?.key ?? null;
+      const pieces = splitSyllables(word.text, syllableKeys.length);
+      const syllables = pieces
+        ? pieces.map((text, i) => ({ text, rhyme: syllableKeys[i] }))
+        : [{ text: word.text, rhyme }];
+      return { text: word.text, syllables, rhyme };
+    }),
   );
 };

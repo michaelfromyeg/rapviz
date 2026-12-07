@@ -13,7 +13,7 @@ _Visualize your bars right in the browser!_
 
 This project was inspired by one of my favourite YouTube trends, the "rap visualizer" video. Take a look a Genius' [Check The Rhyme](https://youtube.com/watch?v=1VNHp_flJKE) or [Vox's Rap Deconstructed](https://youtube.com/watch?v=QWveXdj6oZU) as examples. We thought we could leverage NLP, a couple of free APIs, and some basic React to create a website that generates these kinds of 'highlighted' rhymes. Introducing: `rapviz`!
 
-rapviz is a static React app; there's no server. Rhymes are found in the browser using the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict): words rhyme when their vowel sounds match from a stressed syllable on, the way breakdown videos color them. Lyrics come from [LRCLIB](https://lrclib.net), either by search or from what you're playing on Spotify. You can also paste your own bars or open a `.txt`/`.lrc` file.
+rapviz is a static React app; there's no server. Rhymes are found in the browser using the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict): each syllable rhymes with nearby syllables that share its vowel sound, the way breakdown videos color them. Lyrics come from [LRCLIB](https://lrclib.net), either by search or from what you're playing on Spotify. You can also paste your own bars or open a `.txt`/`.lrc` file.
 
 ## Usage
 

@@ -27,7 +27,10 @@ export const applyEdits = (
   lines.map((line) =>
     line.map((word, wi) => {
       const key = editKey(line, wi);
-      return key in edits ? { ...word, rhyme: edits[key] } : word;
+      if (!(key in edits)) return word;
+      // A corrected word is highlighted whole, in the color the user picked.
+      const rhyme = edits[key];
+      return { ...word, rhyme, syllables: [{ text: word.text, rhyme }] };
     }),
   );
 

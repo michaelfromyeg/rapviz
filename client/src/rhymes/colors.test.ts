@@ -1,14 +1,12 @@
 import { expect, test } from "vitest";
 
 import { assignColors } from "./colors";
+import { word } from "./testing";
 
 test("gives each rhyme sound its own color in order of first appearance", () => {
   const colors = assignColors([
-    [
-      { text: "cat", rhyme: "AE:stop" },
-      { text: "money", rhyme: "AH.IY:open" },
-    ],
-    [{ text: "hat", rhyme: "AE:stop" }],
+    [word("cat", "AE:stop"), word("money", "AH.IY:open")],
+    [word("hat", "AE:stop")],
   ]);
 
   expect([...colors]).toEqual([
@@ -18,18 +16,12 @@ test("gives each rhyme sound its own color in order of first appearance", () => 
 });
 
 test("words without a rhyme don't take a color", () => {
-  expect(assignColors([[{ text: "lonely", rhyme: null }]]).size).toBe(0);
+  expect(assignColors([[word("lonely")]]).size).toBe(0);
 });
 
 test("rhymes from later sources never take an earlier source's colors", () => {
-  const detected = [
-    [{ text: "cat", rhyme: "AE:stop" }],
-    [{ text: "go", rhyme: "OW:open" }],
-  ];
-  const edited = [
-    [{ text: "cat", rhyme: "custom:1" }],
-    [{ text: "go", rhyme: "OW:open" }],
-  ];
+  const detected = [[word("cat", "AE:stop")], [word("go", "OW:open")]];
+  const edited = [[word("cat", "custom:1")], [word("go", "OW:open")]];
 
   const colors = assignColors(detected, edited);
 
