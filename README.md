@@ -21,7 +21,7 @@ Head to <https://rapviz.michaeldemar.co> to try it out!
 
 ### Client
 
-The client is a React app built with Vite. It needs Node 24 (see `client/.nvmrc`).
+The client is a React app built with Vite. It needs Node 26 (see `client/.nvmrc`).
 
 ```sh
 cd client
