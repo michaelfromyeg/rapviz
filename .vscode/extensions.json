@@ -5,7 +5,7 @@
     "ms-python.isort",
     "ms-python.pylint",
     "ms-python.mypy-type-checker",
-    "dbaeumer.vscode-eslint",
+    "oxc.oxc-vscode",
     "esbenp.prettier-vscode",
     "yzhang.markdown-all-in-one",
     "DavidAnson.vscode-markdownlint"
