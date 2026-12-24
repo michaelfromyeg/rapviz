@@ -79,7 +79,7 @@ const SpotifyVisualizer = ({ onBack }: SpotifyVisualizerProps) => {
       cancelled = true;
     };
     // Only refetch when the track changes, not on every progress poll.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [trackId]);
 
   const lyricsState: LyricsState =
