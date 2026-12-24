@@ -31,7 +31,7 @@
     "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",
     "prettier": "^3.10.3",
-    "typescript": "~6.0.3",
+    "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
